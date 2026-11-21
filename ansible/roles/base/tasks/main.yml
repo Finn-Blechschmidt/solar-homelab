@@ -1,0 +1,85 @@
+---
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ base_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Read current timezone
+  ansible.builtin.command: timedatectl show --property=Timezone --value
+  register: base_current_timezone
+  changed_when: false
+  check_mode: false
+
+- name: Set timezone
+  ansible.builtin.command: "timedatectl set-timezone {{ base_timezone }}"
+  when: base_current_timezone.stdout != base_timezone
+  changed_when: true
+
+- name: Enable time synchronisation
+  ansible.builtin.systemd_service:
+    name: chrony
+    enabled: true
+    state: started
+
+- name: Ensure admin account exists
+  ansible.builtin.user:
+    name: "{{ base_admin_user }}"
+    groups: sudo
+    append: true
+    shell: /bin/bash
+    create_home: true
+
+- name: Ensure admin .ssh directory exists
+  ansible.builtin.file:
+    path: "/home/{{ base_admin_user }}/.ssh"
+    state: directory
+    owner: "{{ base_admin_user }}"
+    group: "{{ base_admin_user }}"
+    mode: "0700"
+
+# The key list is declarative: authorized_keys contains exactly these keys.
+- name: Install admin SSH public keys
+  ansible.builtin.copy:
+    dest: "/home/{{ base_admin_user }}/.ssh/authorized_keys"
+    content: "{{ base_admin_ssh_public_keys | join('\n') }}\n"
+    owner: "{{ base_admin_user }}"
+    group: "{{ base_admin_user }}"
+    mode: "0600"
+  when: base_admin_ssh_public_keys | length > 0
+
+- name: Allow passwordless sudo for the admin account
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/90-{{ base_admin_user }}"
+    content: "{{ base_admin_user }} ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+  when: base_admin_passwordless_sudo
+
+- name: Configure unattended upgrades (enable)
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Configure unattended upgrades (policy)
+  ansible.builtin.template:
+    src: 52unattended-upgrades-local.j2
+    dest: /etc/apt/apt.conf.d/52unattended-upgrades-local
+    owner: root
+    group: root
+    mode: "0644"
+
+# Only enabled, not forced to "started": smartd exits on hosts without SMART
+# capable disks (e.g. VMs), which would otherwise report a change on every run.
+- name: Enable SMART self-monitoring
+  ansible.builtin.systemd_service:
+    name: smartmontools
+    enabled: true

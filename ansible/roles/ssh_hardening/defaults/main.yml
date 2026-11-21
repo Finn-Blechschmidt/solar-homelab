@@ -1,0 +1,4 @@
+---
+ssh_hardening_admin_user: "{{ admin_user | default('ops') }}"
+ssh_hardening_authorized_keys: "{{ admin_ssh_public_keys | default([]) }}"
+ssh_hardening_max_auth_tries: 3

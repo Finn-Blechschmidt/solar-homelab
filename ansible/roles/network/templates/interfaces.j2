@@ -1,0 +1,13 @@
+# Managed by Ansible (role: network). Do not edit by hand.
+source /etc/network/interfaces.d/*
+
+auto lo
+iface lo inet loopback
+
+auto {{ network_interface }}
+iface {{ network_interface }} inet static
+    address {{ network_static_ipv4_address }}
+    gateway {{ network_static_ipv4_gateway }}
+{% if network_static_ipv4_dns | length > 0 %}
+    dns-nameservers {{ network_static_ipv4_dns | join(' ') }}
+{% endif %}

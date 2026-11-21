@@ -1,0 +1,14 @@
+---
+# "dhcp": leave the installer's DHCP configuration untouched (default).
+# "static": write a static IPv4 configuration (ifupdown) – real values go into
+#           host_vars/<host>/local.yml, never into the repository.
+network_mode: dhcp
+
+network_interface: ""
+network_static_ipv4_address: ""   # CIDR, e.g. 192.0.2.10/24
+network_static_ipv4_gateway: ""
+network_static_ipv4_dns: []
+
+# Applying a new address over SSH cuts the connection. By default the file is
+# only written and takes effect at the next reboot.
+network_apply_now: false

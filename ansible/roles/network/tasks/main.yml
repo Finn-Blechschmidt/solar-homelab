@@ -1,0 +1,28 @@
+---
+- name: Validate network settings
+  ansible.builtin.assert:
+    that:
+      - network_mode in ['dhcp', 'static']
+      - network_mode == 'dhcp' or network_interface | length > 0
+      - network_mode == 'dhcp' or network_static_ipv4_address | length > 0
+      - network_mode == 'dhcp' or network_static_ipv4_gateway | length > 0
+    fail_msg: "network_mode=static needs network_interface, network_static_ipv4_address and network_static_ipv4_gateway"
+    quiet: true
+
+- name: Configure static IPv4
+  when: network_mode == 'static'
+  block:
+    - name: Install resolvconf so that dns-nameservers is honoured
+      ansible.builtin.apt:
+        name: resolvconf
+        state: present
+
+    - name: Write /etc/network/interfaces
+      ansible.builtin.template:
+        src: interfaces.j2
+        dest: /etc/network/interfaces
+        owner: root
+        group: root
+        mode: "0644"
+        backup: true
+      notify: Apply network configuration

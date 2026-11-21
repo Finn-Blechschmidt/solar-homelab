@@ -1,0 +1,29 @@
+---
+# Lock-out protection: never disable password login without a working key.
+- name: Refuse to harden SSH without an authorized key
+  ansible.builtin.assert:
+    that: ssh_hardening_authorized_keys | length > 0
+    fail_msg: "admin_ssh_public_keys is empty: hardening now would lock you out"
+    quiet: true
+
+- name: Ensure the sshd drop-in directory is included
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^Include\s+/etc/ssh/sshd_config\.d/'
+    line: Include /etc/ssh/sshd_config.d/*.conf
+    insertbefore: BOF
+  notify: Reload sshd
+
+- name: Install hardening drop-in
+  ansible.builtin.template:
+    src: 10-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/10-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload sshd
+
+- name: Validate the complete sshd configuration
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false
+  check_mode: false

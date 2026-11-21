@@ -1,0 +1,29 @@
+---
+# Packages every host gets.
+base_packages:
+  - sudo
+  - curl
+  - ca-certificates
+  - gnupg
+  - python3-apt
+  - chrony
+  - smartmontools
+  - ethtool
+  - nftables
+  - unattended-upgrades
+  - apt-listchanges
+  - rsync
+  - jq
+  - vim-tiny
+
+# Timezone and admin account (see group_vars/all/main.yml).
+base_timezone: "{{ timezone | default('Europe/Berlin') }}"
+base_admin_user: "{{ admin_user | default('ops') }}"
+base_admin_ssh_public_keys: "{{ admin_ssh_public_keys | default([]) }}"
+
+# The admin logs in with a key only, so sudo does not ask for a password.
+base_admin_passwordless_sudo: true
+
+# Unattended upgrades: security updates only; reboot is opt-in.
+base_unattended_automatic_reboot: false
+base_unattended_reboot_time: "04:00"

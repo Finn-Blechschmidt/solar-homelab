@@ -1,0 +1,14 @@
+---
+- name: Apply network configuration
+  ansible.builtin.debug:
+    msg: >-
+      /etc/network/interfaces changed. It takes effect after a reboot
+      (or set network_apply_now: true and use console access).
+  when: not network_apply_now
+
+- name: Restart networking
+  ansible.builtin.systemd_service:
+    name: networking
+    state: restarted
+  when: network_apply_now
+  listen: Apply network configuration

@@ -1,0 +1,10 @@
+# Managed by Ansible (role: ssh_hardening). Do not edit by hand.
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+AllowUsers {{ ssh_hardening_admin_user }}
+MaxAuthTries {{ ssh_hardening_max_auth_tries }}
+X11Forwarding no
+AllowAgentForwarding no
