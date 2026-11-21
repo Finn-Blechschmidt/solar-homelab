@@ -20,4 +20,5 @@ Small, self-written roles, one concern each. Conventions:
 | `wol` | minipc | `wake-gpu-server` command |
 | `alerting` | minipc | Telegram helper, host heartbeat timer, failure notifier |
 | `postgres_backup` | minipc | Nightly `pg_dump`, rotation, sync script |
-| *planned:* `nvidia_driver`, `nvidia_container_toolkit`, `llm_server`, `job_worker`, `auto_shutdown` | gpu-server | Phase 3 |
+| `wol_enable` | gpu-server | Persistent Wake-on-LAN on the NIC (needs the BIOS setting too) |
+| `nvidia_driver`, `nvidia_container_toolkit`, `llm_server`, `job_worker`, `auto_shutdown` | gpu-server | **Placeholders** (disabled, fail if enabled): design notes and TODOs in each README |

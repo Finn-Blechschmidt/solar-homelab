@@ -1,0 +1,16 @@
+---
+# Copy to local.yml (gitignored) and replace the documentation values
+# (RFC 5737 / RFC 7042) with real ones.
+
+network_mode: static
+network_interface: enp5s0
+network_static_ipv4_address: 192.0.2.20/24
+network_static_ipv4_gateway: 192.0.2.1
+network_static_ipv4_dns:
+  - 192.0.2.1
+
+# MAC address of this machine's own NIC (must match the wol role's target on the mini PC)
+wol_enable_nic_mac: "00:00:5E:00:53:01"
+
+# Secret shared with the job API on the mini PC (only once job_worker exists)
+# job_worker_token: CHANGE_ME

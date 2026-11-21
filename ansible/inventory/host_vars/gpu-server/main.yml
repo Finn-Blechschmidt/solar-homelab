@@ -1,0 +1,9 @@
+---
+# Non-sensitive settings for the on-demand GPU node.
+# Real network values go into local.yml (gitignored), see local.yml.example.
+
+network_mode: dhcp
+
+# Nothing inbound from the LAN except SSH; services are reached over Tailscale.
+firewall_lan_tcp_ports:
+  - 22
