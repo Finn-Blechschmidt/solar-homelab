@@ -7,6 +7,10 @@ exclude_paths:
   - .venv/
   - compose/
   - docs/
+  # Gitignored, environment-specific files (not in CI, may exist locally)
+  - ansible/inventory/hosts.yml
+  - ansible/inventory/host_vars/*/local.yml
+  - ansible/inventory/group_vars/*/local.yml
 
 warn_list:
   - experimental
