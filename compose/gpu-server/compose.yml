@@ -1,0 +1,42 @@
+---
+# On-demand compute stack for the GPU server. PLACEHOLDER: not tested until the
+# hardware, the NVIDIA driver and the container toolkit are in place.
+#   cp .env.example .env   # then fill in real values (gitignored)
+#   docker compose --env-file .env up -d
+#
+# Publish ports only on 127.0.0.1 or the Tailscale address, never on 0.0.0.0.
+
+name: gpu-server
+
+services:
+  # Local LLM server. The backend is still undecided (Ollama vs llama.cpp,
+  # see ansible/roles/llm_server/README.md); Ollama is the placeholder.
+  llm:
+    image: ollama/ollama:latest   # pin a version once the backend is decided
+    restart: unless-stopped
+    ports:
+      - "${LLM_BIND:-127.0.0.1}:11434:11434"
+    volumes:
+      - models:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # Pulls jobs from the mini PC. Image comes from the solar-job-runner repository.
+  worker:
+    profiles: [worker]
+    image: ghcr.io/example/solar-job-runner-worker:latest
+    restart: unless-stopped
+    environment:
+      JOB_API_URL: ${JOB_API_URL:?set in .env}
+      WORKER_TOKEN: ${JOB_WORKER_TOKEN:?set in .env}
+      LLM_URL: http://llm:11434
+    depends_on:
+      - llm
+
+volumes:
+  models:
