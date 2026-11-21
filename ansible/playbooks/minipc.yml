@@ -2,9 +2,22 @@
 - name: Control plane (minipc)
   hosts: controllers
   become: true
-  # Roles are added in phase 2: base, network, ssh_hardening, firewall,
-  # tailscale, docker, postgres_backup, wol, alerting.
-  roles: []
-  tasks:
-    - name: Verify connectivity
-      ansible.builtin.ping:
+  roles:
+    - role: base
+      tags: [base]
+    - role: network
+      tags: [network]
+    - role: ssh_hardening
+      tags: [ssh]
+    - role: firewall
+      tags: [firewall]
+    - role: tailscale
+      tags: [tailscale]
+    - role: docker
+      tags: [docker]
+    - role: wol
+      tags: [wol]
+    - role: alerting
+      tags: [alerting]
+    - role: postgres_backup
+      tags: [backup]

@@ -3,12 +3,21 @@
 Small, self-written roles, one concern each. Conventions:
 
 - `defaults/main.yml` documents every variable with a safe default.
-- Fully qualified module names (`ansible.builtin.*`).
+- Only `ansible.builtin.*` modules (fully qualified), so no collections are required
+  and linting works with plain `ansible-core`.
 - Architecture-agnostic: tested on an arm64 VM, deployed on amd64.
 - Idempotent: a second run must report `changed=0`.
 - No secrets in defaults; secrets come from gitignored `local.yml` files.
 
-| Role | Hosts | Phase |
+| Role | Host | Purpose |
 |---|---|---|
-| *planned:* `base`, `network`, `ssh_hardening`, `firewall`, `tailscale`, `docker`, `postgres_backup`, `wol`, `alerting` | minipc | 2 |
-| *planned:* `nvidia_driver`, `nvidia_container_toolkit`, `llm_server`, `job_worker`, `auto_shutdown` | gpu-server | 3 |
+| `base` | minipc | Packages, timezone, chrony, admin user + keys, unattended-upgrades |
+| `network` | minipc | DHCP (default) or static IPv4 via ifupdown |
+| `ssh_hardening` | minipc | Key-only login, no root, lock-out guard |
+| `firewall` | minipc | nftables, default-drop inbound, Tailscale trusted |
+| `tailscale` | minipc | Apt repo, install, join with auth key |
+| `docker` | minipc | Docker Engine + Compose plugin from the official repo |
+| `wol` | minipc | `wake-gpu-server` command |
+| `alerting` | minipc | Telegram helper, host heartbeat timer, failure notifier |
+| `postgres_backup` | minipc | Nightly `pg_dump`, rotation, sync script |
+| *planned:* `nvidia_driver`, `nvidia_container_toolkit`, `llm_server`, `job_worker`, `auto_shutdown` | gpu-server | Phase 3 |

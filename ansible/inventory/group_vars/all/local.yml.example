@@ -6,8 +6,8 @@
 tailscale_authkey: CHANGE_ME
 
 # Telegram alert bot (dedicated infrastructure bot)
-telegram_bot_token: CHANGE_ME
-telegram_chat_id: CHANGE_ME
+alerting_telegram_bot_token: CHANGE_ME
+alerting_telegram_chat_id: CHANGE_ME
 
 # Public SSH key(s) allowed to log in as admin_user
 admin_ssh_public_keys:
