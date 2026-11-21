@@ -1,0 +1,10 @@
+---
+- name: GPU node (gpu-server)
+  hosts: gpu_nodes
+  become: true
+  # Placeholder roles are added in phase 3: nvidia_driver,
+  # nvidia_container_toolkit, llm_server, job_worker, auto_shutdown.
+  roles: []
+  tasks:
+    - name: Verify connectivity
+      ansible.builtin.ping:

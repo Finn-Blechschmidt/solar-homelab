@@ -1,0 +1,7 @@
+---
+# Non-sensitive defaults for all hosts.
+# Real or secret values go into group_vars/all/local.yml (gitignored),
+# see local.yml.example next to this file.
+
+timezone: Europe/Berlin
+admin_user: ops

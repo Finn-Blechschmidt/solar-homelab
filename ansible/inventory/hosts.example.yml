@@ -1,0 +1,18 @@
+---
+# Example inventory. Copy to hosts.yml (gitignored) and fill in real values:
+#   cp ansible/inventory/hosts.example.yml ansible/inventory/hosts.yml
+#
+# Prefer Tailscale MagicDNS names once a host has joined the tailnet;
+# use the LAN address only for the very first bootstrap run.
+all:
+  children:
+    controllers:
+      hosts:
+        minipc:
+          ansible_host: minipc.example.ts.net  # bootstrap: 192.0.2.10
+    gpu_nodes:
+      hosts:
+        gpu-server:
+          ansible_host: gpu-server.example.ts.net  # bootstrap: 192.0.2.20
+  vars:
+    ansible_user: ops

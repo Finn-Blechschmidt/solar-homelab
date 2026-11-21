@@ -1,0 +1,8 @@
+---
+# Entry point: provision every host.
+#   ansible-playbook ansible/playbooks/site.yml --check --diff
+- name: Provision the control plane
+  ansible.builtin.import_playbook: minipc.yml
+
+- name: Provision the GPU node
+  ansible.builtin.import_playbook: gpu-server.yml

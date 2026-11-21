@@ -1,0 +1,6 @@
+---
+# Non-sensitive settings for the always-on control plane.
+# Real network values go into local.yml (gitignored), see local.yml.example.
+
+# "dhcp" while bootstrapping off-site, "static" at the target site.
+network_mode: dhcp

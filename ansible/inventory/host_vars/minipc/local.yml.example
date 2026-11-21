@@ -1,0 +1,14 @@
+---
+# Copy to local.yml (gitignored) and replace the documentation values
+# (RFC 5737 / RFC 7042) with real ones.
+
+network_mode: static
+network_interface: enp1s0
+static_ipv4_address: 192.0.2.10/24
+static_ipv4_gateway: 192.0.2.1
+static_ipv4_dns:
+  - 192.0.2.1
+
+# Wake-on-LAN target: MAC address of the GPU server's onboard NIC
+gpu_server_wol_mac: "00:00:5E:00:53:01"
+gpu_server_wol_broadcast: 192.0.2.255
