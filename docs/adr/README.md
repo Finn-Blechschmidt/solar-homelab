@@ -7,4 +7,13 @@ supersedes them instead.
 
 | ADR | Title | Status |
 |---|---|---|
-| – | *ADRs are added in phase 1* | – |
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | accepted |
+| [0002](0002-two-server-architecture.md) | Two-server architecture | accepted |
+| [0003](0003-network-guest-lan-and-tailscale.md) | Network: guest LAN plus Tailscale | accepted (to verify on site) |
+| [0004](0004-debian-and-ansible.md) | Debian stable and Ansible | accepted |
+| [0005](0005-job-processing.md) | Job processing: pull model on PostgreSQL | accepted |
+| [0006](0006-secrets-management.md) | Secrets management | accepted |
+| [0007](0007-backups.md) | Backups | accepted |
+| [0008](0008-monitoring-and-alerting.md) | Monitoring and alerting | proposed |
+| [0009](0009-pv-data-access.md) | PV data access from the guest LAN | proposed |
+| [0010](0010-shared-postgresql-instance.md) | One PostgreSQL instance, separate databases | accepted |
