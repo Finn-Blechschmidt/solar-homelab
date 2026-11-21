@@ -1,0 +1,19 @@
+---
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+# Membership of the docker group is equivalent to root access. Off by default.
+docker_add_admin_to_group: false
+docker_admin_user: "{{ admin_user | default('ops') }}"
+
+docker_log_max_size: 10m
+docker_log_max_file: "3"
+
+# dpkg architecture names for the apt repository.
+docker_arch_map:
+  x86_64: amd64
+  aarch64: arm64

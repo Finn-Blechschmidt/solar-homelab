@@ -1,0 +1,12 @@
+---
+tailscale_enabled: true
+
+# One-off, pre-approved auth key from the password manager (gitignored local.yml).
+# While it is empty or still the CHANGE_ME placeholder the node is installed
+# but not joined to the tailnet.
+tailscale_authkey: ""
+
+# Name of the node in the tailnet (defaults to the inventory name).
+tailscale_hostname: "{{ inventory_hostname }}"
+
+tailscale_up_extra_args: []

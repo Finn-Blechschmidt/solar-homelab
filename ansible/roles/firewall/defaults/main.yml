@@ -1,0 +1,15 @@
+---
+# Inbound policy is drop. Everything arriving on the Tailscale interface is
+# trusted (access control is done by the tailnet ACLs); on every other
+# interface only the ports below are open.
+firewall_tailscale_interface: tailscale0
+
+# TCP ports reachable from the local network (guest LAN). SSH stays open there
+# so a broken tailnet cannot lock the admin out.
+firewall_lan_tcp_ports:
+  - 22
+
+firewall_lan_udp_ports: []
+
+# Answer ping from the LAN (useful for diagnosing the site).
+firewall_allow_icmp: true
