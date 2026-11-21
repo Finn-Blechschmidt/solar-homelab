@@ -1,0 +1,12 @@
+---
+- name: Refuse to run the unfinished llm_server role
+  ansible.builtin.fail:
+    msg: >-
+      Role llm_server is a placeholder. Implement it (see its README)
+      before setting llm_server_enabled: true.
+  when: llm_server_enabled
+
+- name: Note that the llm_server placeholder role does nothing
+  ansible.builtin.debug:
+    msg: "llm_server: placeholder, skipped."
+    verbosity: 1

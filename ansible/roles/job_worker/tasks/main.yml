@@ -1,0 +1,12 @@
+---
+- name: Refuse to run the unfinished job_worker role
+  ansible.builtin.fail:
+    msg: >-
+      Role job_worker is a placeholder. Implement it (see its README)
+      before setting job_worker_enabled: true.
+  when: job_worker_enabled
+
+- name: Note that the job_worker placeholder role does nothing
+  ansible.builtin.debug:
+    msg: "job_worker: placeholder, skipped."
+    verbosity: 1

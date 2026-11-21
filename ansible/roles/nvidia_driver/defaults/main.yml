@@ -1,0 +1,4 @@
+---
+# Placeholder role: not implemented yet (see README). Keep disabled.
+nvidia_driver_enabled: false
+nvidia_driver_package: "nvidia-driver"

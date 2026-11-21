@@ -1,0 +1,12 @@
+---
+- name: Refuse to run the unfinished nvidia_container_toolkit role
+  ansible.builtin.fail:
+    msg: >-
+      Role nvidia_container_toolkit is a placeholder. Implement it (see its README)
+      before setting nvidia_container_toolkit_enabled: true.
+  when: nvidia_container_toolkit_enabled
+
+- name: Note that the nvidia_container_toolkit placeholder role does nothing
+  ansible.builtin.debug:
+    msg: "nvidia_container_toolkit: placeholder, skipped."
+    verbosity: 1

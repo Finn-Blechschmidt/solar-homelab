@@ -1,0 +1,4 @@
+---
+# Placeholder role: not implemented yet (see README). Keep disabled.
+nvidia_container_toolkit_enabled: false
+nvidia_container_toolkit_apt_url: "https://nvidia.github.io/libnvidia-container/stable/deb"

@@ -1,0 +1,5 @@
+---
+# Placeholder role: not implemented yet (see README). Keep disabled.
+llm_server_enabled: false
+llm_server_backend: "ollama"
+llm_server_model: ""

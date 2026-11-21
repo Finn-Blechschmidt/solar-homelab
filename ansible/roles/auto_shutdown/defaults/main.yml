@@ -1,0 +1,5 @@
+---
+# Placeholder role: not implemented yet (see README). Keep disabled.
+auto_shutdown_enabled: false
+auto_shutdown_grace_minutes: 15
+auto_shutdown_stay_awake_flag: "/var/lib/homelab/stay-awake"

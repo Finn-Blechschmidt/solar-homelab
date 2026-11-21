@@ -1,0 +1,12 @@
+---
+- name: Refuse to run the unfinished nvidia_driver role
+  ansible.builtin.fail:
+    msg: >-
+      Role nvidia_driver is a placeholder. Implement it (see its README)
+      before setting nvidia_driver_enabled: true.
+  when: nvidia_driver_enabled
+
+- name: Note that the nvidia_driver placeholder role does nothing
+  ansible.builtin.debug:
+    msg: "nvidia_driver: placeholder, skipped."
+    verbosity: 1

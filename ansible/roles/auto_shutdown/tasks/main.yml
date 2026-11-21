@@ -1,0 +1,12 @@
+---
+- name: Refuse to run the unfinished auto_shutdown role
+  ansible.builtin.fail:
+    msg: >-
+      Role auto_shutdown is a placeholder. Implement it (see its README)
+      before setting auto_shutdown_enabled: true.
+  when: auto_shutdown_enabled
+
+- name: Note that the auto_shutdown placeholder role does nothing
+  ansible.builtin.debug:
+    msg: "auto_shutdown: placeholder, skipped."
+    verbosity: 1
