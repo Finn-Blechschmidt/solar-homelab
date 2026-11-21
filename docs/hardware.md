@@ -25,3 +25,13 @@ laptop and the test VM are arm64 and cannot show this.
 
 Quick check on the Futro: `grep -c avx /proc/cpuinfo` prints `0`, and
 `docker run --rm <image>` starts without `Illegal instruction`.
+
+## GPU server software notes (verified 2026-11-21)
+
+| Item | Finding |
+|---|---|
+| NVIDIA driver | Debian 13 ships `nvidia-driver` 550.163.01 in `non-free`; supports the RTX 4070 Ti (Ada). `trixie-backports` has the same upstream branch. |
+| Container GPU access | NVIDIA Container Toolkit from `nvidia.github.io/libnvidia-container/stable/deb` |
+| LLM server images | `ollama/ollama` and `ghcr.io/ggml-org/llama.cpp:server-cuda` both exist |
+| VRAM budget | 12 GB: quantised models up to roughly the 13-14B class |
+| Wake-on-LAN | Board support from S5 unknown (open question 1); OS side handled by the `wol_enable` role |

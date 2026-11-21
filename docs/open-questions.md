@@ -14,3 +14,5 @@ Items that need an answer from the maintainer or a check on site. Not decided he
 | 8 | External backup disk: model and storage location. | [ADR 0007](adr/0007-backups.md) | open |
 | 9 | Monitoring: accept the proposal (Healthchecks.io + local alert helper)? | [ADR 0008](adr/0008-monitoring-and-alerting.md) | proposed |
 | 10 | Debian 13 on the Futro: any hardware problems? Fall back to Debian 12 if so. | [ADR 0004](adr/0004-debian-and-ansible.md) | open, test in phase 2 |
+| 11 | LLM server backend: Ollama or llama.cpp server? (see `ansible/roles/llm_server/README.md`) | Phase 3, ADR to follow | open |
+| 12 | GPU server: Secure Boot on or off (NVIDIA DKMS modules need signing)? | `nvidia_driver` role | open |
