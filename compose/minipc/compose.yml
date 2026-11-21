@@ -1,0 +1,73 @@
+---
+# Control-plane stack for the mini PC.
+#   cp .env.example .env   # then fill in real values (gitignored)
+#   docker compose --env-file .env up -d
+#
+# Rules:
+#  * Every image must run on amd64 WITHOUT AVX (see docs/hardware.md).
+#  * Publish ports only on 127.0.0.1 or the Tailscale address, never on
+#    0.0.0.0: Docker bypasses the host firewall's input chain.
+#  * Application images are built in their own repositories; the names below
+#    are placeholders.
+
+name: minipc
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in .env}
+      TIMEBLOCKING_DB_PASSWORD: ${TIMEBLOCKING_DB_PASSWORD:?set in .env}
+      JOBS_DB_PASSWORD: ${JOBS_DB_PASSWORD:?set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    # Reachable from the host (backups, psql) but not from the network.
+    ports:
+      - "127.0.0.1:5432:5432"
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SUPERUSER:-postgres}"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    # Keep memory modest on the 16 GB host.
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=50"]
+
+  # --- Placeholders: enable with `--profile apps` once the images exist ---
+
+  job-runner:
+    profiles: [apps]
+    image: ghcr.io/example/solar-job-runner:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://jobs:${JOBS_DB_PASSWORD:?set in .env}@postgres:5432/jobs
+      WORKER_TOKEN: ${JOB_WORKER_TOKEN:?set in .env}
+    ports:
+      - "${JOB_API_BIND:-127.0.0.1}:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+
+  timeblocking:
+    profiles: [apps]
+    image: ghcr.io/example/timeblocking:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://timeblocking:${TIMEBLOCKING_DB_PASSWORD:?set in .env}@postgres:5432/timeblocking
+    ports:
+      - "${TIMEBLOCKING_BIND:-127.0.0.1}:8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+
+volumes:
+  pgdata:
+
+networks:
+  backend:
