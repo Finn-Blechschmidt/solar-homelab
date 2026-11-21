@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# Real, environment-specific values never enter this public repository.
+# Committed files only contain placeholders; see docs/adr (secrets ADR).
+# ---------------------------------------------------------------------------
+
+# Ansible: real inventory and host/group overrides
+ansible/inventory/hosts.yml
+ansible/inventory/host_vars/*/local.yml
+ansible/inventory/group_vars/*/local.yml
+ansible/**/*.local.yml
+*.retry
+.ansible/
+
+# Environment files and secrets (only *.example variants are committed)
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+secrets/
+*.secret
+*.key
+*.pem
+*.p12
+*.pfx
+*.kdbx
+id_*
+!id_*.pub
+tailscale-authkey*
+*token*.txt
+
+# Backups and database dumps
+*.dump
+*.sql.gz
+*.sql
+!compose/**/init/*.sql
+backups/
+
+# Local VM images and ISOs
+*.iso
+*.qcow2
+*.img
+*.utm/
+
+# Tooling
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+.vscode/
+*.swp
