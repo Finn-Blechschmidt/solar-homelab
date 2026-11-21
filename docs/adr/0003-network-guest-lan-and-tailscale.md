@@ -5,7 +5,7 @@
 
 ## Context and problem statement
 
-The servers are installed in a family home that shares its network with other people's
+The servers are installed in a household whose network is shared with other people's
 devices. A compromised server must not reach the home network, and the home network should
 not depend on the servers. Remote access is needed without opening ports.
 

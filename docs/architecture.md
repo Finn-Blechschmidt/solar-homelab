@@ -25,7 +25,7 @@ and pulls that work from the mini PC. Decisions behind this are in [`adr/`](adr/
 flowchart TB
     internet((Internet))
     subgraph router[Router]
-        home[Home network<br/>family devices, inverter]
+        home[Home network<br/>other household devices, inverter]
         guest[Guest LAN port<br/>isolated from home network]
     end
     internet --- router
@@ -37,7 +37,7 @@ flowchart TB
 ```
 
 - Both servers sit in the router's guest LAN, so a compromised server cannot reach the
-  family's home network. No port forwarding; remote access is Tailscale only.
+  household network. No port forwarding; remote access is Tailscale only.
 - Known consequence: the mini PC cannot reach devices in the home network, including a
   PV inverter ([ADR 0009](adr/0009-pv-data-access.md)).
 
@@ -86,5 +86,5 @@ sequenceDiagram
 | Environment | Where | Purpose |
 |---|---|---|
 | Development | Laptop, Docker Compose | App development |
-| Test | Debian 13 VM in UTM on the laptop (arm64) | Verify Ansible roles |
+| Test | Debian 13 VM (QEMU) on the laptop (arm64) | Verify Ansible roles |
 | Target | Real `minipc` / `gpu-server` | Production; AVX-specific checks only here |
