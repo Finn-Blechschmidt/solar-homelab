@@ -1,0 +1,5 @@
+---
+# MAC address of the NIC that must accept magic packets (the GPU server's
+# onboard NIC). Real value goes into host_vars/gpu-server/local.yml (gitignored).
+# While empty the role does nothing.
+wol_enable_nic_mac: ""

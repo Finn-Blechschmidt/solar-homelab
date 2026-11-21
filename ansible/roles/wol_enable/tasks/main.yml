@@ -1,0 +1,31 @@
+---
+# Linux resets the NIC's Wake-on-LAN setting on every boot, so it is set
+# persistently with a systemd .link file (applied by udev when the NIC appears).
+- name: Make the NIC accept Wake-on-LAN magic packets
+  when: wol_enable_nic_mac | length > 0
+  block:
+    - name: Install ethtool
+      ansible.builtin.apt:
+        name: ethtool
+        state: present
+
+    - name: Create the systemd network directory
+      ansible.builtin.file:
+        path: /etc/systemd/network
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Write the .link file enabling magic-packet wake-up
+      ansible.builtin.template:
+        src: 50-wol.link.j2
+        dest: /etc/systemd/network/50-wol.link
+        owner: root
+        group: root
+        mode: "0644"
+
+- name: Note that Wake-on-LAN configuration was skipped
+  ansible.builtin.debug:
+    msg: "wol_enable_nic_mac is not set: the NIC's Wake-on-LAN setting is left unchanged."
+  when: wol_enable_nic_mac | length == 0
