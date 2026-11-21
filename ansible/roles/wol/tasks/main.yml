@@ -1,0 +1,29 @@
+---
+- name: Install wakeonlan
+  ansible.builtin.apt:
+    name: wakeonlan
+    state: present
+
+- name: Create the homelab configuration directory
+  ansible.builtin.file:
+    path: /etc/homelab
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write the Wake-on-LAN target configuration
+  ansible.builtin.template:
+    src: wol.env.j2
+    dest: /etc/homelab/wol.env
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Install the wake script
+  ansible.builtin.copy:
+    src: wake-gpu-server.sh
+    dest: /usr/local/bin/wake-gpu-server
+    owner: root
+    group: root
+    mode: "0755"

@@ -1,0 +1,13 @@
+---
+# Name of the PostgreSQL container (see compose/minipc/compose.yml).
+postgres_backup_container: postgres
+postgres_backup_user: postgres
+postgres_backup_dir: /var/backups/postgres
+postgres_backup_keep_days: 14
+
+# Nightly dump time (systemd OnCalendar syntax).
+postgres_backup_schedule: "*-*-* 02:30:00"
+
+# Where the morning copy goes (user@host:/path over SSH, e.g. the GPU server
+# over Tailscale). Empty disables the sync script's target.
+postgres_backup_sync_target: ""

@@ -1,0 +1,12 @@
+---
+# Telegram alert bot (dedicated infrastructure bot). Values come from the
+# gitignored group_vars/all/local.yml; while empty or CHANGE_ME the helper is
+# installed but sending is a no-op.
+alerting_telegram_bot_token: ""
+alerting_telegram_chat_id: ""
+
+# Healthchecks.io ping URL for the host heartbeat (optional, secret).
+alerting_heartbeat_url: ""
+
+alerting_heartbeat_interval: 5min
+alerting_disk_usage_limit_percent: 90

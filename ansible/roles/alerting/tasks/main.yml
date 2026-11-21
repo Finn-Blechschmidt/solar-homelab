@@ -1,0 +1,47 @@
+---
+- name: Create the homelab configuration directory
+  ansible.builtin.file:
+    path: /etc/homelab
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write the alerting configuration (contains secrets)
+  ansible.builtin.template:
+    src: alerting.env.j2
+    dest: /etc/homelab/alerting.env
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Install alerting scripts
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/usr/local/bin/{{ item | regex_replace('\\.sh$', '') }}"
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - notify-telegram.sh
+    - heartbeat.sh
+
+- name: Install systemd units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - homelab-heartbeat.service
+    - homelab-heartbeat.timer
+    - homelab-failure@.service
+  notify: Reload systemd
+
+- name: Enable the heartbeat timer
+  ansible.builtin.systemd_service:
+    name: homelab-heartbeat.timer
+    enabled: true
+    state: started
+    daemon_reload: true

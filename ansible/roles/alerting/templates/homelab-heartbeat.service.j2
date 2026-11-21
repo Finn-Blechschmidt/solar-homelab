@@ -1,0 +1,7 @@
+[Unit]
+Description=Homelab host heartbeat
+Documentation=https://healthchecks.io/docs/
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/heartbeat

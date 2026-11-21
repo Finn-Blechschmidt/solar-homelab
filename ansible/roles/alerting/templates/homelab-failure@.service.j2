@@ -1,0 +1,6 @@
+[Unit]
+Description=Send a Telegram alert because %i failed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/notify-telegram "systemd unit %i failed on %H"

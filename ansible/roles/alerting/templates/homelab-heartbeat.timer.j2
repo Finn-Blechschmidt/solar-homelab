@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the homelab heartbeat regularly
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec={{ alerting_heartbeat_interval }}
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

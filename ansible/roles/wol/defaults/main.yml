@@ -1,0 +1,6 @@
+---
+# MAC address and broadcast address of the machine to wake. Real values live in
+# host_vars/minipc/local.yml (gitignored). While the MAC is empty only the
+# tooling is installed.
+wol_target_mac: ""
+wol_target_broadcast: ""

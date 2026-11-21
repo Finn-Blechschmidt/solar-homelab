@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly PostgreSQL dump
+
+[Timer]
+OnCalendar={{ postgres_backup_schedule }}
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
