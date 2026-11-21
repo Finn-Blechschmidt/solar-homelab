@@ -1,0 +1,34 @@
+# gitleaks configuration: built-in rules plus homelab-specific ones.
+# https://github.com/gitleaks/gitleaks#configuration
+
+title = "solar-homelab gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "tailscale-key"
+description = "Tailscale auth, API or OAuth client key"
+regex = '''tskey-(?:auth|api|client|scim|webhook)-[A-Za-z0-9]{6,}-[A-Za-z0-9]{10,}'''
+keywords = ["tskey-"]
+
+[[rules]]
+id = "telegram-bot-token-generic"
+description = "Telegram bot token in any assignment"
+regex = '''\b[0-9]{8,10}:AA[0-9A-Za-z_-]{33}\b'''
+keywords = [":AA"]
+
+[[rules]]
+id = "postgres-url-with-password"
+description = "PostgreSQL connection string with an inline password"
+regex = '''postgres(?:ql)?://[^:\s/]+:([^@\s]{4,})@'''
+secretGroup = 1
+keywords = ["postgres://", "postgresql://"]
+
+[allowlist]
+description = "Placeholders used in *.example files and docs"
+regexTarget = "match"
+regexes = [
+  '''CHANGE_ME''',
+  '''<[a-z_-]+>''',
+]
