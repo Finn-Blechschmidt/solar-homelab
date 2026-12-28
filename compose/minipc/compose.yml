@@ -9,8 +9,26 @@
 #    0.0.0.0: Docker bypasses the host firewall's input chain.
 #  * Application images are built in their own repositories; the names below
 #    are placeholders.
+#  * Profiles: `apps` (job system and own applications) and `documents`
+#    (document archive), e.g. `docker compose --profile apps up -d`.
 
 name: minipc
+
+# API, scheduler and bot are the same image with different commands.
+x-job-runner: &job-runner
+  profiles: [apps]
+  image: ${JOB_RUNNER_IMAGE:-ghcr.io/example/solar-job-runner:latest}
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+x-job-telegram: &job-telegram
+  TELEGRAM_BOT_TOKEN: ${JOB_TELEGRAM_BOT_TOKEN:-}
+  TELEGRAM_CHAT_ID: ${JOB_TELEGRAM_CHAT_ID:-}
 
 services:
   postgres:
@@ -22,9 +40,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in .env}
       TIMEBLOCKING_DB_PASSWORD: ${TIMEBLOCKING_DB_PASSWORD:?set in .env}
       JOBS_DB_PASSWORD: ${JOBS_DB_PASSWORD:?set in .env}
+      DOCUMENTS_DB_PASSWORD: ${DOCUMENTS_DB_PASSWORD:?set in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./postgres/bin/create-app-database:/usr/local/bin/create-app-database:ro
     # Reachable from the host (backups, psql) but not from the network.
     ports:
       - "127.0.0.1:5432:5432"
@@ -37,21 +57,97 @@ services:
     # Keep memory modest on the 16 GB host.
     command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=50"]
 
-  # --- Placeholders: enable with `--profile apps` once the images exist ---
+  # --- Job system (solar-job-runner) ---
 
-  job-runner:
-    profiles: [apps]
-    image: ghcr.io/example/solar-job-runner:latest
-    restart: unless-stopped
+  job-api:
+    <<: *job-runner
+    command: [api]
     environment:
       DATABASE_URL: postgresql://jobs:${JOBS_DB_PASSWORD:?set in .env}@postgres:5432/jobs
+      API_HOST: 0.0.0.0
+      API_TOKEN: ${JOB_API_TOKEN:?set in .env}
       WORKER_TOKEN: ${JOB_WORKER_TOKEN:?set in .env}
     ports:
       - "${JOB_API_BIND:-127.0.0.1}:8080:8080"
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/healthz')"]
+      interval: 60s
+      timeout: 10s
+
+  # Creates the recurring jobs, wakes the GPU server and delivers results.
+  job-scheduler:
+    <<: *job-runner
+    command: [scheduler]
+    # Wake-on-LAN is a broadcast in the local network, which a bridge network drops.
+    network_mode: host
+    environment:
+      <<: *job-telegram
+      DATABASE_URL: postgresql://jobs:${JOBS_DB_PASSWORD:?set in .env}@127.0.0.1:5432/jobs
+      SCHEDULES_FILE: ${JOB_SCHEDULES_FILE-/etc/jobs/schedules.toml}
+      WATCHES_FILE: ${JOB_WATCHES_FILE-/etc/jobs/watches.toml}
+      WOL_MAC: ${WOL_MAC:-}
+      WOL_BROADCAST: ${WOL_BROADCAST:-}
+      ALPHAVANTAGE_API_KEY: ${ALPHAVANTAGE_API_KEY:-}
+      WEATHER_LATITUDE: ${WEATHER_LATITUDE:-}
+      WEATHER_LONGITUDE: ${WEATHER_LONGITUDE:-}
+      WEATHER_PLACE: ${WEATHER_PLACE:-}
+      CALENDAR_ICS_URLS: ${CALENDAR_ICS_URLS:-}
+    volumes:
+      - ./config:/etc/jobs:ro
+
+  # Answers questions in Telegram. Long polling, no open port.
+  job-bot:
+    <<: *job-runner
+    command: [bot]
+    environment:
+      <<: *job-telegram
+      DATABASE_URL: postgresql://jobs:${JOBS_DB_PASSWORD:?set in .env}@postgres:5432/jobs
+    networks: [backend]
+
+  # --- Document archive (Paperless-ngx). Not tested on a CPU without AVX yet. ---
+
+  documents:
+    profiles: [documents]
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
+    restart: unless-stopped
+    environment:
+      PAPERLESS_REDIS: redis://documents-broker:6379
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: postgres
+      PAPERLESS_DBNAME: documents
+      PAPERLESS_DBUSER: documents
+      PAPERLESS_DBPASS: ${DOCUMENTS_DB_PASSWORD:?set in .env}
+      PAPERLESS_SECRET_KEY: ${DOCUMENTS_SECRET_KEY:?set in .env}
+      PAPERLESS_URL: ${DOCUMENTS_URL:-https://minipc.example.ts.net:8444}
+      PAPERLESS_ALLOWED_HOSTS: documents  # name for other containers
+      PAPERLESS_TIME_ZONE: Europe/Berlin
+      PAPERLESS_OCR_LANGUAGE: deu+eng
+      # One document at a time leaves the CPU free for the rest.
+      PAPERLESS_TASK_WORKERS: 1
+      PAPERLESS_THREADS_PER_WORKER: 2
+      PAPERLESS_WEBSERVER_WORKERS: 1
+    volumes:
+      # Below one directory, so that the backup role can save all of it.
+      - ${DOCUMENTS_DIR:-/srv/documents}/data:/usr/src/paperless/data
+      - ${DOCUMENTS_DIR:-/srv/documents}/media:/usr/src/paperless/media
+      - ${DOCUMENTS_DIR:-/srv/documents}/consume:/usr/src/paperless/consume
+    ports:
+      - "${DOCUMENTS_BIND:-127.0.0.1}:8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
+      documents-broker:
+        condition: service_started
     networks: [backend]
+
+  documents-broker:
+    profiles: [documents]
+    image: valkey/valkey:9-alpine
+    restart: unless-stopped
+    networks: [backend]
+
+  # --- Own applications (placeholders until the images exist) ---
 
   timeblocking:
     profiles: [apps]

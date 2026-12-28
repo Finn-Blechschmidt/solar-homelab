@@ -1,8 +1,30 @@
 # Compose stack: minipc
 
-Control-plane services (PostgreSQL, job API/scheduler, app containers, monitoring).
-The stack is added in phase 2. Every image must run on amd64 **without AVX**;
-results are tracked in [`docs/hardware.md`](../../docs/hardware.md).
+| Profile | Services |
+|---|---|
+| (always) | `postgres`, one database per application |
+| `apps` | `job-api`, `job-scheduler`, `job-bot` (all from `solar-job-runner`), own applications |
+| `documents` | `documents` (Paperless-ngx) and its message broker |
 
-Real configuration lives in a gitignored `.env`; a committed `.env.example`
-lists every variable with a placeholder.
+Every image must run on amd64 **without AVX**; results are tracked in
+[`docs/hardware.md`](../../docs/hardware.md).
+
+## Set up
+
+```bash
+cp .env.example .env     # gitignored, fill in real values
+mkdir -p config          # gitignored: which jobs run when, which pages are watched
+cp <solar-job-runner>/config/schedules.example.toml config/schedules.toml
+cp <solar-job-runner>/config/watches.example.toml config/watches.toml
+cp <solar-job-runner>/config/briefing.toml config/
+docker compose --profile apps up -d
+```
+
+## Notes
+
+- `job-scheduler` uses the host network, because Wake-on-LAN packets do not leave a bridge network.
+- Another application gets its database with
+  `docker exec -i postgres create-app-database <name>` (password on standard input) and joins the
+  network `minipc_backend`.
+- The document archive stores everything below `DOCUMENTS_DIR`. Add this directory to
+  `postgres_backup_file_dirs`, otherwise only its database is backed up.

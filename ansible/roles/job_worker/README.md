@@ -14,6 +14,6 @@ of the GPU server is not final yet, so nothing here has been tested.
 
 ## TODO
 
-- [ ] Define the job API contract in `solar-job-runner`
+- [x] Define the job API contract in `solar-job-runner`
 - [ ] Write the env file (mode 0600) and the compose service
 - [ ] Start the worker automatically at boot

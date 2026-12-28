@@ -21,7 +21,10 @@ laptop and the test VM are arm64 and cannot show this.
 | `postgres` | 17-alpine | expected yes | PostgreSQL has no AVX requirement; **verify on the Futro** |
 | MongoDB | ≥ 5.0 | **no** | Documented upstream requirement; use PostgreSQL instead |
 | Piper TTS / onnxruntime | – | unknown | Test on the Futro before adopting |
-| `solar-job-runner`, `timeblocking` | – | unknown | Placeholders; check once images exist |
+| `solar-job-runner` | – | expected yes | Native modules load on an emulated CPU without AVX; **verify on the Futro** |
+| Paperless-ngx | 3.6.3 | unknown | Not tested yet; image is about 1 GB |
+| `valkey/valkey` | 9-alpine | expected yes | No documented AVX requirement; **verify on the Futro** |
+| `timeblocking` | – | unknown | Placeholder; check once the image exists |
 
 Quick check on the Futro: `grep -c avx /proc/cpuinfo` prints `0`, and
 `docker run --rm <image>` starts without `Illegal instruction`.

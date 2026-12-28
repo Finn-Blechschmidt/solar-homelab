@@ -1,5 +1,5 @@
 ---
 # Placeholder role: not implemented yet (see README). Keep disabled.
 job_worker_enabled: false
-job_worker_api_url: "https://minipc.example.ts.net:8080"
+job_worker_api_url: "http://minipc.example.ts.net:8080"
 job_worker_token: ""

@@ -29,6 +29,9 @@ id_*
 tailscale-authkey*
 *token*.txt
 
+# Personal schedules and watched pages of the job system
+compose/minipc/config/
+
 # Backups and database dumps
 *.dump
 *.sql.gz

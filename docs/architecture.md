@@ -9,13 +9,15 @@ and pulls that work from the mini PC. Decisions behind this are in [`adr/`](adr/
 | Component | Runs on | Purpose |
 |---|---|---|
 | PostgreSQL (one instance, separate databases) | minipc | App data and the job queue ([ADR 0010](adr/0010-shared-postgresql-instance.md)) |
-| Job API + scheduler (`solar-job-runner`, own repo) | minipc | Accepts jobs, decides when to wake the GPU node, exposes jobs to the worker |
+| Job API, scheduler and bot (`solar-job-runner`, own repo) | minipc | Accept jobs, wake the GPU node, expose jobs to the worker, deliver results and answer questions by Telegram |
+| Document archive (Paperless-ngx) | minipc | Scanned documents with full-text search |
 | App containers (e.g. timeblocking app, Telegram bots, dashboard) | minipc | Built in their own repos, deployed here as images |
 | Wake-on-LAN sender | minipc | Powers on `gpu-server` |
 | Monitoring + alerting | minipc (+ external heartbeat) | [ADR 0008](adr/0008-monitoring-and-alerting.md) |
-| Backup timers | minipc, copy to gpu-server | [ADR 0007](adr/0007-backups.md) |
+| Backup, copy and restore test timers | minipc, copy to gpu-server | [ADR 0007](adr/0007-backups.md) |
 | Job worker (`solar-job-runner`) | gpu-server | Pulls jobs, runs them with the local LLM, returns results |
 | LLM server (Ollama or llama.cpp) | gpu-server | Local inference |
+| Speech server (Kokoro) | gpu-server | Reads the briefing aloud, on the CPU |
 | Auto-shutdown | gpu-server | Powers off after the queue stayed empty for a grace period |
 | Tailscale | both | Remote admin and inter-node traffic ([ADR 0003](adr/0003-network-guest-lan-and-tailscale.md)) |
 
