@@ -34,10 +34,18 @@ docker exec postgres psql -U postgres \
 1. Install the host with the playbook and copy the newest backup back from the GPU server.
 2. Fill `compose/minipc/.env` from the password manager and start only `postgres`. Its first start
    creates the roles and empty databases.
-3. Restore every dump with `pg_restore --clean --if-exists --exit-on-error -U postgres -d <name>`.
-   Databases that were added later need `create-app-database <name>` first.
+3. Databases that were added later need `create-app-database <name>` first. Then restore every dump:
+
+   ```bash
+   docker exec -i postgres pg_restore --clean --if-exists --exit-on-error -U postgres -d <name> < <name>.dump
+   ```
+
 4. Copy the directories: `rsync --archive files/srv/documents/ /srv/documents/`.
-5. Start the other services and run `pg-backup` once.
+5. Start the other services. For the document archive run
+   `docker compose exec documents python3 manage.py document_sanity_checker`.
+6. Run `pg-backup` once.
+
+Tested on 2026-12-28 with Paperless-ngx 3.6.3: documents, accounts, tokens and permissions came back.
 
 The database and the files of the document archive belong together: always restore both from the same
 backup.

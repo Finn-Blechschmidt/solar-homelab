@@ -20,6 +20,18 @@ cp <solar-job-runner>/config/briefing.toml config/
 docker compose --profile apps up -d
 ```
 
+## Document archive
+
+```bash
+docker compose --profile documents up -d
+docker compose exec documents python3 manage.py createsuperuser
+```
+
+Give every person an own account without administrator rights. Documents belong to the account that
+uploads them and are visible to others only if they are shared. An application that searches the
+archive uses the API token of the person it works for (Paperless: *My profile*); the account needs the
+permission to view documents.
+
 ## Notes
 
 - `job-scheduler` uses the host network, because Wake-on-LAN packets do not leave a bridge network.

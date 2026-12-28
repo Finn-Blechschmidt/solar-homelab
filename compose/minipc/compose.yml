@@ -105,7 +105,7 @@ services:
       DATABASE_URL: postgresql://jobs:${JOBS_DB_PASSWORD:?set in .env}@postgres:5432/jobs
     networks: [backend]
 
-  # --- Document archive (Paperless-ngx). Not tested on a CPU without AVX yet. ---
+  # --- Document archive (Paperless-ngx). CPU without AVX: see docs/hardware.md. ---
 
   documents:
     profiles: [documents]
