@@ -10,6 +10,13 @@ docker_packages:
 docker_add_admin_to_group: false
 docker_admin_user: "{{ admin_user | default('ops') }}"
 
+# Other locations, e.g. on encrypted storage. Empty: the defaults below /var/lib.
+docker_data_root: ""
+docker_containerd_root: ""
+
+# false: only install, e.g. while the encrypted storage is locked.
+docker_start: true
+
 docker_log_max_size: 10m
 docker_log_max_file: "3"
 

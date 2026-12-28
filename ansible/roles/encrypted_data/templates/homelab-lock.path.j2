@@ -1,0 +1,8 @@
+[Unit]
+Description=Wait for the lock button of homelab-guard
+
+[Path]
+PathExists=/run/homelab-guard/lock
+
+[Install]
+WantedBy=multi-user.target

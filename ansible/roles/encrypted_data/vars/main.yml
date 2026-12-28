@@ -1,0 +1,2 @@
+---
+encrypted_data_guarded_units: [containerd.service, docker.service, docker.socket]

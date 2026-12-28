@@ -1,0 +1,7 @@
+[Unit]
+Description=Stop everything and close the encrypted data
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homelab-data lock
+TimeoutStartSec=180

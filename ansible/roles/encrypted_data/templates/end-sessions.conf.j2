@@ -1,0 +1,10 @@
+# Managed by Ansible (role: encrypted_data).
+{% for entry in encrypted_data_sessions %}
+{% if entry.sql is defined %}
+sql {{ entry.database }} {{ entry.sql }}
+{% elif entry.command is defined %}
+exec {{ entry.container }} {{ entry.command }}
+{% elif entry.restart | default(false) %}
+restart {{ entry.container }}
+{% endif %}
+{% endfor %}

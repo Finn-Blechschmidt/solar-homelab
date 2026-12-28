@@ -7,7 +7,7 @@
 #   scripts/test-vm.sh start    # boot; SSH on 127.0.0.1:2222 (user ops)
 #   scripts/test-vm.sh ssh      # open a shell in the VM
 #   scripts/test-vm.sh stop     # power off
-#   scripts/test-vm.sh reset    # delete the overlay disk and seed (keeps the image)
+#   scripts/test-vm.sh reset    # delete both disks and the seed (keeps the image)
 #   scripts/test-vm.sh inventory   # print a matching Ansible inventory
 #
 # Everything lives outside the repository in $VM_DIR (default ~/.cache/solar-homelab/test-vm).
@@ -53,6 +53,9 @@ EOF
 
   rm -f "$VM_DIR/disk.qcow2"
   qemu-img create -q -f qcow2 -b "dl/$IMAGE_NAME" -F qcow2 "$VM_DIR/disk.qcow2" 10G
+  # Empty second disk for the encrypted data area (role encrypted_data)
+  rm -f "$VM_DIR/data.qcow2"
+  qemu-img create -q -f qcow2 "$VM_DIR/data.qcow2" 8G
   dd if=/dev/zero of="$VM_DIR/vars.fd" bs=1m count=64 2>/dev/null
   echo "VM created in $VM_DIR. Next: $0 start"
 }
@@ -63,6 +66,7 @@ start() {
     -drive "if=pflash,format=raw,file=$VM_DIR/vars.fd" \
     -drive "if=virtio,format=qcow2,file=$VM_DIR/disk.qcow2" \
     -drive "if=virtio,format=raw,media=cdrom,readonly=on,file=$VM_DIR/seed.iso" \
+    -drive "if=none,id=data,format=qcow2,file=$VM_DIR/data.qcow2" -device virtio-blk-pci,drive=data,serial=homelab-data \
     -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22" -device virtio-net-pci,netdev=n0 \
     -display none -serial "file:$VM_DIR/console.log" -daemonize -pidfile "$VM_DIR/qemu.pid"
   echo "Booting; waiting for SSH on 127.0.0.1:$SSH_PORT ..."
@@ -108,7 +112,7 @@ case "${1:-}" in
   start) start ;;
   ssh) shift && exec ssh "${ssh_opts[@]}" ops@127.0.0.1 "$@" ;;
   stop) stop ;;
-  reset) stop && rm -f "$VM_DIR/disk.qcow2" "$VM_DIR/seed.iso" "$VM_DIR/vars.fd" && rm -rf "$VM_DIR/seed" ;;
+  reset) stop && rm -f "$VM_DIR/disk.qcow2" "$VM_DIR/data.qcow2" "$VM_DIR/seed.iso" "$VM_DIR/vars.fd" && rm -rf "$VM_DIR/seed" ;;
   inventory) inventory ;;
   *)
     echo "usage: $0 {create|start|ssh|stop|reset|inventory}" >&2

@@ -1,0 +1,96 @@
+---
+- name: Assume that nothing is locked without encryption
+  ansible.builtin.set_fact:
+    encrypted_data_unlocked: true
+  when: encrypted_data_device | length == 0
+
+- name: Set up the encrypted data area
+  when: encrypted_data_device | length > 0
+  block:
+    - name: Install cryptsetup and fuser
+      ansible.builtin.apt:
+        name: [cryptsetup-bin, psmisc]
+        state: present
+
+    - name: Create the configuration directory
+      ansible.builtin.file:
+        path: /etc/homelab
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Write the configuration
+      ansible.builtin.template:
+        src: "{{ item }}.j2"
+        dest: "/etc/homelab/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: [data.env, serve.conf, end-sessions.conf]
+
+    - name: Install homelab-data
+      ansible.builtin.copy:
+        src: homelab-data.sh
+        dest: /usr/local/sbin/homelab-data
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Install the units for the lock button
+      ansible.builtin.template:
+        src: "{{ item }}.j2"
+        dest: "/etc/systemd/system/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: [homelab-lock.service, homelab-lock.path]
+      notify: Reload systemd
+
+    # Without this, Docker would start with an empty directory on the unencrypted disk.
+    - name: Create the drop-in directories of the container services
+      ansible.builtin.file:
+        path: "/etc/systemd/system/{{ item }}.d"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop: "{{ encrypted_data_guarded_units }}"
+
+    - name: Start the container services only with unlocked data
+      ansible.builtin.template:
+        src: needs-data.conf.j2
+        dest: "/etc/systemd/system/{{ item }}.d/10-needs-data.conf"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: "{{ encrypted_data_guarded_units }}"
+      notify: Reload systemd
+
+    - name: Apply the changed units now
+      ansible.builtin.meta: flush_handlers
+
+    - name: Watch for the lock button
+      ansible.builtin.systemd_service:
+        name: homelab-lock.path
+        enabled: true
+        state: started
+        daemon_reload: true
+
+    - name: Check whether the data is unlocked
+      ansible.builtin.command: mountpoint --quiet {{ encrypted_data_mount }}
+      register: encrypted_data_mountpoint
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Remember whether the data is unlocked
+      ansible.builtin.set_fact:
+        encrypted_data_unlocked: "{{ encrypted_data_mountpoint.rc == 0 }}"
+
+    - name: Say what is missing
+      ansible.builtin.debug:
+        msg: >-
+          The data is locked: containers and backups are not started.
+          Run "sudo homelab-data unlock" on the host (the first time: "init"), then this playbook again.
+      when: not encrypted_data_unlocked

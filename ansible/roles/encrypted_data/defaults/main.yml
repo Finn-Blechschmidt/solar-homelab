@@ -1,0 +1,17 @@
+---
+# Partition for everything that must not be readable on a stolen disk. Empty: role disabled.
+# Use a name that does not change, e.g. /dev/disk/by-partlabel/homelab-data.
+encrypted_data_device: ""
+encrypted_data_mount: /srv/data
+
+# Web access for the tailnet while the data is unlocked (tailscale serve).
+# kind: https (with certificate) or tcp
+encrypted_data_serve: []
+#  - { kind: https, port: 8444, target: "http://127.0.0.1:8444" }
+
+# Where web sessions are stored. They are ended before every start of the web access.
+# Carried out in this order; each entry has either sql, command or restart.
+encrypted_data_sessions: []
+#  - { database: documents, sql: "DELETE FROM django_session" }
+#  - { container: documents-broker, command: "valkey-cli --scan --pattern '*session*' | xargs -r valkey-cli del" }
+#  - { container: documents, restart: true }
