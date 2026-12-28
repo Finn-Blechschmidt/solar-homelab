@@ -12,17 +12,22 @@ table inet homelab {
     ct state established,related accept
     ct state invalid drop
 
-    iifname "{{ firewall_tailscale_interface }}" accept
+{% if firewall_tailscale_tcp_ports | length > 0 %}
+    iifname "{{ firewall_tailscale_interface }}" tcp dport { {{ firewall_tailscale_tcp_ports | join(', ') }} } accept
+{% endif %}
+{% for entry in firewall_container_ports %}
+    iifname "{{ entry.interface }}" tcp dport {{ entry.port }} accept
+{% endfor %}
     # IPv6 needs ICMPv6 (neighbour discovery) to work at all
     meta l4proto ipv6-icmp accept
 {% if firewall_allow_icmp %}
     ip protocol icmp accept
 {% endif %}
 {% if firewall_lan_tcp_ports | length > 0 %}
-    tcp dport { {{ firewall_lan_tcp_ports | join(', ') }} } accept
+    iifname != "{{ firewall_tailscale_interface }}" tcp dport { {{ firewall_lan_tcp_ports | join(', ') }} } accept
 {% endif %}
 {% if firewall_lan_udp_ports | length > 0 %}
-    udp dport { {{ firewall_lan_udp_ports | join(', ') }} } accept
+    iifname != "{{ firewall_tailscale_interface }}" udp dport { {{ firewall_lan_udp_ports | join(', ') }} } accept
 {% endif %}
     # DHCP replies and the Tailscale WireGuard transport
     udp sport 67 udp dport 68 accept

@@ -1,8 +1,15 @@
 ---
-# Inbound policy is drop. Everything arriving on the Tailscale interface is
-# trusted (access control is done by the tailnet ACLs); on every other
-# interface only the ports below are open.
+# Inbound policy is drop, only the ports below are open.
 firewall_tailscale_interface: tailscale0
+
+# TCP ports reachable from the tailnet, in addition to its own access rules. Web applications are not
+# listed: tailscaled takes their traffic before this filter (tailscale serve).
+firewall_tailscale_tcp_ports:
+  - 22
+
+# Ports of the host that containers on one named bridge may use.
+firewall_container_ports: []
+#  - { interface: br-web, port: 9099 }
 
 # TCP ports reachable from the local network (guest LAN). SSH stays open there
 # so a broken tailnet cannot lock the admin out.
