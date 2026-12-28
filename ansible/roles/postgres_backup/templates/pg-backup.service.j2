@@ -3,6 +3,9 @@ Description=Nightly backup of databases and files
 After=docker.service
 Requires=docker.service
 OnFailure=homelab-failure@%n.service
+{% if postgres_backup_mount_point %}
+ConditionPathIsMountPoint={{ postgres_backup_mount_point }}
+{% endif %}
 
 [Service]
 Type=oneshot

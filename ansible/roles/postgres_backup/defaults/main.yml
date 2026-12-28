@@ -9,13 +9,21 @@ postgres_backup_keep_days: 14
 # A directory that is listed but missing makes the backup fail.
 postgres_backup_file_dirs: []
 
+# Set both if the backups are on storage that can be locked (role encrypted_data).
+postgres_backup_storage_ready: true
+postgres_backup_mount_point: ""
+
 # Schedules in systemd OnCalendar syntax.
 postgres_backup_schedule: "*-*-* 02:30:00"
 postgres_backup_restore_test_schedule: "*-*-01 04:30:00"
-postgres_backup_sync_schedule: "*-*-* *:10:00"
+postgres_backup_copy_schedule: "*-*-* *:10:00"
 
-# Second copy (user@host:/path over SSH, e.g. the GPU server over Tailscale).
-# Empty disables the copy.
-postgres_backup_sync_target: ""
-postgres_backup_sync_keep_days: 90
-postgres_backup_sync_alert_days: 4
+# Encrypted second copy, e.g. sftp:backup@gpu-server:/srv/backups/minipc. Empty disables it.
+# The password is a secret for local.yml. Without it the copies cannot be read, so it also belongs into
+# the password manager and on paper.
+postgres_backup_copy_repository: ""
+postgres_backup_copy_password: ""
+postgres_backup_copy_password_file: /etc/homelab/backup-password
+postgres_backup_copy_name: "{{ inventory_hostname }}"
+postgres_backup_copy_keep_days: 90
+postgres_backup_copy_alert_days: 4

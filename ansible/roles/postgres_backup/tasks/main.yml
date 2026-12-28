@@ -1,4 +1,9 @@
 ---
+- name: Install restic for the encrypted copies
+  ansible.builtin.apt:
+    name: restic
+    state: present
+
 - name: Create the backup directory
   ansible.builtin.file:
     path: "{{ postgres_backup_dir }}"
@@ -6,6 +11,7 @@
     owner: root
     group: root
     mode: "0700"
+  when: postgres_backup_storage_ready | bool
 
 - name: Write the backup configuration
   ansible.builtin.template:
@@ -14,6 +20,18 @@
     owner: root
     group: root
     mode: "0600"
+
+- name: Write the password for the encrypted copies
+  ansible.builtin.copy:
+    dest: "{{ postgres_backup_copy_password_file }}"
+    content: "{{ postgres_backup_copy_password }}\n"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  when:
+    - postgres_backup_storage_ready | bool
+    - postgres_backup_copy_password not in ['', 'CHANGE_ME']
 
 - name: Install backup scripts
   ansible.builtin.copy:
@@ -56,6 +74,6 @@
 - name: Enable the copy only if a target is configured
   ansible.builtin.systemd_service:
     name: pg-backup-sync.timer
-    enabled: "{{ postgres_backup_sync_target | length > 0 }}"
-    state: "{{ 'started' if postgres_backup_sync_target | length > 0 else 'stopped' }}"
+    enabled: "{{ postgres_backup_copy_repository | length > 0 }}"
+    state: "{{ 'started' if postgres_backup_copy_repository | length > 0 else 'stopped' }}"
     daemon_reload: true

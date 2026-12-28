@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Test the backup scripts against a real PostgreSQL container: backup, snapshots,
-# restore test, and the copy to a second machine (with a simulated ssh).
-# Needs Linux with Docker and rsync. On macOS:
+# restore test, and the encrypted copy to a second machine (with a simulated ssh) and to a disk.
+# Needs Linux with Docker, rsync, restic and openssh-sftp-server, e.g. the test VM. On macOS:
 #   docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:$PWD" -w "$PWD" \
 #     debian:trixie-slim sh -c 'apt-get -qq update && apt-get -qq install -y docker-cli rsync \
-#     >/dev/null && scripts/tests/test_backup.sh'
+#     restic openssh-sftp-server >/dev/null && scripts/tests/test_backup.sh'
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -30,30 +30,33 @@ newest() { find "$1" -mindepth 1 -maxdepth 1 -type d -name '20*' | sort | tail -
 count() { find "$1" -mindepth 1 -maxdepth 1 -type d -name '20*' | wc -l; }
 sql() { docker exec -i "$container" psql -q -At -v ON_ERROR_STOP=1 -U postgres "$@"; }
 
-mkdir -p "$work"/{backups,state,documents/media,target,bin}
+mkdir -p "$work"/{backups,state,documents/media,bin}
 cat > "$BACKUP_CONFIG" <<CONFIG
 PG_CONTAINER=$container
 PG_USER=postgres
 BACKUP_DIR=$work/backups
 KEEP_DAYS=14
 FILE_DIRS=($work/documents)
-SYNC_TARGET=backup@gpu-server:$work/target
-SYNC_KEEP_DAYS=90
-SYNC_ALERT_DAYS=4
+COPY_REPOSITORY=sftp:backup@gpu-server:$work/target
+COPY_PASSWORD_FILE=$work/password
+COPY_NAME=minipc
+COPY_KEEP_DAYS=90
+COPY_ALERT_DAYS=4
 CONFIG
 
 docker run -d --name "$container" -e POSTGRES_PASSWORD=test -e TIMEBLOCKING_DB_PASSWORD=test1 \
-  -e JOBS_DB_PASSWORD="it's" -e DOCUMENTS_DB_PASSWORD=test3 \
+  -e JOBS_DB_PASSWORD="it's" -e DOCUMENTS_DB_PASSWORD=test3 -e LOGIN_DB_PASSWORD=test5 \
   -v "$repo/compose/minipc/postgres/init:/docker-entrypoint-initdb.d:ro" \
   -v "$repo/compose/minipc/postgres/bin/create-app-database:/usr/local/bin/create-app-database:ro" \
   postgres:17-alpine >/dev/null
 for _ in $(seq 60); do
+  [[ -n "$(docker ps -q --filter "name=^$container$")" ]] || die "PostgreSQL stopped: $(docker logs "$container" 2>&1 | tail -n 2)"
   ! docker exec "$container" pg_isready -q -h 127.0.0.1 -U postgres || break
   sleep 1
 done
 echo "test4" | docker exec -i "$container" create-app-database later
 [[ "$(sql -c "SELECT string_agg(datname, ' ' ORDER BY datname) FROM pg_database WHERE NOT datistemplate")" \
-  == "documents jobs later postgres timeblocking" ]] || die "databases are missing"
+  == "documents jobs later login postgres timeblocking" ]] || die "databases are missing"
 docker exec -e PGPASSWORD="it's" "$container" psql -q -h "$(docker exec "$container" hostname)" \
   -U jobs -d jobs -c 'CREATE TABLE job (id int PRIMARY KEY); INSERT INTO job VALUES (1), (2)'
 must_fail "permission denied" docker exec -e PGPASSWORD=test4 "$container" \
@@ -63,7 +66,7 @@ sql -d later -c 'CREATE EXTENSION btree_gist; CREATE TABLE stay (room int, durin
 ok "one database and role per application"
 
 echo one > "$work/documents/media/one.pdf"
-echo two > "$work/documents/media/two with space.pdf"
+echo "text of a contract" > "$work/documents/media/two with space.pdf"
 "$role/pg-backup.sh"
 first="$(newest "$work/backups")"
 sleep 1
@@ -80,34 +83,55 @@ ok "snapshots share unchanged files"
 "$role/pg-restore-test.sh"
 ok "backup can be restored"
 
-sed 's/^SYNC_TARGET=.*/SYNC_TARGET=/' "$BACKUP_CONFIG" > "$work/no-target"
-must_fail "not configured" env BACKUP_CONFIG="$work/no-target" "$role/pg-backup-sync.sh"
+sync="$role/pg-backup-sync.sh"
+sed 's/^COPY_REPOSITORY=.*/COPY_REPOSITORY=/' "$BACKUP_CONFIG" > "$work/no-target"
+must_fail "the target must be" env BACKUP_CONFIG="$work/no-target" "$sync"
+must_fail "no password" "$sync"
+echo "only for this test" > "$work/password"
 cat > "$work/bin/ssh" <<'SSH'
 #!/usr/bin/env bash
 [[ -z "${TARGET_OFF:-}" ]] || exit 255
-while [[ "$1" == -* ]]; do shift 2; done
-shift
-exec sh -c "$*"
+exec /usr/lib/openssh/sftp-server
 SSH
 chmod +x "$work/bin/ssh"
 export PATH="$work/bin:$PATH"
 rm -rf "$work"/state/*
-mkdir "$work/target/2020-01-01_000000" "$work/target/2026-01-01_000000"
-touch -d '100 days ago' "$work/target/2020-01-01_000000"
-"$role/pg-backup-sync.sh"
-[[ "$(count "$work/target")" == 3 && ! -d "$work/target/2020-01-01_000000" ]] ||
-  die "wrong backups on the target"
-target_second="$work/target/${second##*/}"
-[[ "$work/target/${first##*/}/$media/two with space.pdf" -ef "$target_second/$media/two with space.pdf" ]] ||
-  die "copy lost the hard links"
-ok "copy is complete and keeps older backups"
 
-TARGET_OFF=1 "$role/pg-backup-sync.sh"
+copies() { restic --quiet --no-cache --repo "$1" --password-file "$work/password" "${@:2}"; }
+number_of_copies() { copies "$1" snapshots --json | grep -o '"short_id"' | wc -l; }
+
+"$sync"
+[[ "$(number_of_copies "$work/target")" == 1 ]] || die "no copy on the target"
+copies "$work/target" restore latest --target "$work/restored"
+diff -r "$second" "$work/restored$second" || die "the copy differs"
+! grep -rqa -e "text of a contract" -e "two with space" -e "CREATE" "$work/target" ||
+  die "the copy is readable without the password"
+"$sync"
+[[ "$(number_of_copies "$work/target")" == 1 ]] || die "the same backup was copied twice"
+ok "copy is complete, encrypted, and made once"
+
+copies "$work/target" backup --host minipc --tag nightly --time "2020-01-01 00:00:00" "$first"
 rm "$work/state/synced"
-TARGET_OFF=1 "$role/pg-backup-sync.sh"
+"$sync"
+[[ "$(number_of_copies "$work/target")" == 2 ]] || die "the copy of 2020 should be gone"
+ok "old copies are deleted, recent ones stay"
+
+must_fail "not a repository" "$sync" "$work/disk"
+copies "$work/disk" init
+"$sync" "$work/disk" >/dev/null
+[[ "$(number_of_copies "$work/disk")" == 1 ]] || die "no copy on the disk"
+ok "copy to an attached disk"
+
+rm "$work/state/synced"
+echo "something else" > "$work/password"
+must_fail "wrong password" "$sync"
+echo "only for this test" > "$work/password"
+ok "a wrong password is an error at once"
+
+TARGET_OFF=1 "$sync"
 touch -d '6 days ago' "$first"
-must_fail "no copy for more than" env TARGET_OFF=1 "$role/pg-backup-sync.sh"
-TARGET_OFF=1 "$role/pg-backup-sync.sh"
+must_fail "no copy for more than" env TARGET_OFF=1 "$sync"
+TARGET_OFF=1 "$sync"
 ok "sleeping target is reported only when overdue, once a day"
 
 echo x >> "$second/jobs.dump"

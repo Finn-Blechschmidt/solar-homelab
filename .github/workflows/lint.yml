@@ -49,8 +49,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+      # In Debian 13 like the mini PC: older versions of restic have other exit codes.
       - name: Test the backup scripts with a real PostgreSQL
-        run: scripts/tests/test_backup.sh
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:$PWD" -w "$PWD"
+          debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+          sh -c 'apt-get -qq update && apt-get -qq install -y docker-cli rsync restic
+          openssh-sftp-server >/dev/null && scripts/tests/test_backup.sh'
 
   gitleaks:
     name: gitleaks (full history)
