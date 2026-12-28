@@ -8,3 +8,7 @@ AllowUsers {{ ssh_hardening_admin_user }}
 MaxAuthTries {{ ssh_hardening_max_auth_tries }}
 X11Forwarding no
 AllowAgentForwarding no
+{% if ssh_hardening_require_verification %}
+PubkeyAcceptedAlgorithms sk-*
+PubkeyAuthOptions verify-required
+{% endif %}

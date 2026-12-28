@@ -2,3 +2,7 @@
 ssh_hardening_admin_user: "{{ admin_user | default('ops') }}"
 ssh_hardening_authorized_keys: "{{ admin_ssh_public_keys | default([]) }}"
 ssh_hardening_max_auth_tries: 3
+
+# Accept only keys that live in a security chip or security key (type "sk-..."), and only after a fingerprint
+# or PIN. Try such a key first and keep a second session open (docs/runbooks/remote-access.md).
+ssh_hardening_require_verification: false
