@@ -54,3 +54,6 @@ __pycache__/
 .idea/
 .vscode/
 *.swp
+
+# Own sites of the proxy
+compose/minipc/caddy/sites/*.caddy

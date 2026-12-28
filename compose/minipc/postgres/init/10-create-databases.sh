@@ -6,3 +6,4 @@ set -euo pipefail
 create-app-database timeblocking <<<"$TIMEBLOCKING_DB_PASSWORD"
 create-app-database jobs <<<"$JOBS_DB_PASSWORD"
 create-app-database documents <<<"$DOCUMENTS_DB_PASSWORD"
+create-app-database login <<<"$LOGIN_DB_PASSWORD"

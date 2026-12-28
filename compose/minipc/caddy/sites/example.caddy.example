@@ -1,0 +1,7 @@
+# Copy to <name>.caddy (gitignored). Included in the site for port 443.
+handle {
+	reverse_proxy my-application:8080 {
+		# Only the own cookies, never the session of the login
+		header_up Cookie "my-session={http.request.cookie.my-session}"
+	}
+}

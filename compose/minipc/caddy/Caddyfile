@@ -1,0 +1,51 @@
+# The only way from the tailnet to the web applications (docs/adr/0012).
+# tailscale serve (HTTPS) -> Caddy -> homelab-guard: "is this browser known?" -> application
+{
+	admin off
+	auto_https off
+	servers {
+		# tailscale serve on the host sets X-Forwarded-For to the address of the device.
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+	}
+}
+
+# Without an answer from homelab-guard nothing gets through.
+(known_browsers) {
+	forward_auth http://guard:9099 {
+		uri /gate?  # the question mark drops the parameters of the page, e.g. login codes
+		header_up Authorization "Bearer {$GUARD_KEY}"
+		header_up X-Real-IP {client_ip}
+	}
+}
+
+# Cookies do not know ports: without this, every application would see the session of the login.
+(without_login_cookies) {
+	header_up Cookie "__(Host|Secure)-[^=;]*=[^;]*(;\s*|$)" ""
+}
+
+# 443: own applications, one file each in sites/ (gitignored)
+:8443 {
+	import known_browsers
+	import sites/*.caddy
+	respond "Not found" 404
+}
+
+# 8444: document archive
+:8444 {
+	import known_browsers
+	# Ways to sign in with a password, which the setting for passkeys leaves open, and the page that
+	# makes the first visitor an administrator
+	@password path /admin /admin/* /api/token /api/token/* /accounts/signup /accounts/signup/*
+	respond @password "Not found" 404
+	reverse_proxy documents:8000 {
+		import without_login_cookies
+		header_up -Authorization
+	}
+}
+
+# 8445: login
+:8445 {
+	import known_browsers
+	reverse_proxy pocket-id:1411
+}

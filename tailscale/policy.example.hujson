@@ -23,11 +23,11 @@
       "dst": ["tag:controller", "tag:worker"],
       "ip": ["tcp:22", "icmp:*"],
     },
-    // Web applications over HTTPS; 8444 is the document archive (DOCUMENTS_URL)
+    // Web applications over HTTPS: own applications, document archive, login
     {
       "src": ["group:admins", "group:users"],
       "dst": ["tag:controller"],
-      "ip": ["tcp:443", "tcp:8444"],
+      "ip": ["tcp:443", "tcp:8444", "tcp:8445"],
     },
     // The worker fetches jobs and returns results
     {
@@ -35,7 +35,7 @@
       "dst": ["tag:controller"],
       "ip": ["tcp:8080"],
     },
-    // Second copy of the backups (rsync over SSH)
+    // Second copy of the backups (restic over SFTP, encrypted)
     {
       "src": ["tag:controller"],
       "dst": ["tag:worker"],
@@ -50,20 +50,20 @@
     {
       "src": "group:admins",
       "proto": "tcp",
-      "accept": ["tag:controller:22", "tag:worker:22", "tag:controller:443", "tag:controller:8444"],
-      "deny": ["tag:controller:5432", "tag:controller:8080", "tag:worker:11434"],
+      "accept": ["tag:controller:22", "tag:worker:22", "tag:controller:443", "tag:controller:8444", "tag:controller:8445"],
+      "deny": ["tag:controller:5432", "tag:controller:8080", "tag:controller:9099", "tag:worker:11434"],
     },
     {
       "src": "group:users",
       "proto": "tcp",
-      "accept": ["tag:controller:443", "tag:controller:8444"],
+      "accept": ["tag:controller:443", "tag:controller:8444", "tag:controller:8445"],
       "deny": ["tag:controller:22", "tag:controller:5432", "tag:controller:8080", "tag:worker:22"],
     },
     {
       "src": "tag:worker",
       "proto": "tcp",
       "accept": ["tag:controller:8080"],
-      "deny": ["tag:controller:22", "tag:controller:443", "tag:controller:5432", "group:admins:22"],
+      "deny": ["tag:controller:22", "tag:controller:443", "tag:controller:8444", "tag:controller:5432", "group:admins:22"],
     },
     {
       "src": "tag:controller",
