@@ -13,11 +13,16 @@
       tags: [firewall]
     - role: tailscale
       tags: [tailscale]
+    # Before Docker, whose files belong on the encrypted partition
+    - role: encrypted_data
+      tags: [data, docker, backup]
     - role: docker
       tags: [docker]
     - role: wol
       tags: [wol]
     - role: alerting
       tags: [alerting]
+    - role: guard
+      tags: [guard]
     - role: postgres_backup
       tags: [backup]

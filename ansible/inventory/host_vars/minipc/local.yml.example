@@ -13,6 +13,26 @@ network_static_ipv4_dns:
 wol_target_mac: "00:00:5E:00:53:01"
 wol_target_broadcast: 192.0.2.255
 
+# Encrypted partition (docs/runbooks/futro-setup.md, step 5)
+# encrypted_data_device: /dev/disk/by-partlabel/homelab-data
+
 # Backup: enable once the document archive and the GPU server exist
-# postgres_backup_file_dirs: [/srv/documents]
-# postgres_backup_sync_target: gpu-server:/srv/backups/minipc
+# postgres_backup_file_dirs: [/srv/data/documents]
+# postgres_backup_copy_repository: sftp:backup@gpu-server:/srv/backups/minipc
+# postgres_backup_copy_password: CHANGE_ME
+
+# Sign-in messages and lock button (docs/runbooks/lock-and-unlock.md)
+guard_bot_token: CHANGE_ME
+guard_key: CHANGE_ME          # openssl rand -hex 24, same value as GUARD_KEY in compose/minipc/.env
+guard_language: en            # or de
+guard_quiet_apps: []          # applications in Pocket ID that only accept new data
+guard_people:
+  - name: alex                # shown in messages
+    chat_id: 1                # placeholder, see the runbook
+    tailscale_login: admin@example.com
+    login_user_id: ""         # ID of the account in Pocket ID
+    admin: true
+  - name: sam
+    chat_id: 2
+    tailscale_login: user@example.com
+    login_user_id: ""
