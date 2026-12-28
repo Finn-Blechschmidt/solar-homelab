@@ -55,7 +55,16 @@ indicator. Non-zero reallocated/pending sectors on a new budget SSD are a reason
 3. Language and keyboard as you like. Hostname: `minipc`. Domain: leave empty.
 4. Create the **root** password (store it in the password manager; root SSH login will be disabled later)
    and a regular user named `ops` (or your `admin_user` value).
-5. Partitioning: *Guided – use entire disk*, all files in one partition is fine.
+5. Partitioning: *Manual*, with a new GPT partition table. **No swap**, it could contain parts of the
+   encrypted data.
+
+   | Partition | Size | Use as |
+   |---|---|---|
+   | EFI system partition | 512 MB | EFI system partition |
+   | System | 40 GB | ext4, mounted at `/` |
+   | Data | the rest | *do not use*, name `homelab-data` |
+
+   Confirm that you want to continue without swap.
 6. Mirror: any nearby `deb.debian.org` mirror.
 7. Software selection: **untick** every desktop environment. Keep only
    *SSH server* and *standard system utilities*.
@@ -70,6 +79,13 @@ From your laptop, with the address shown on the Futro's console (`ip -br a`):
 ```bash
 ssh-copy-id -i ~/.ssh/id_ed25519.pub ops@<address>
 ssh ops@<address>        # must work without a password prompt
+```
+
+The data partition must have its name and no swap may be active:
+
+```bash
+lsblk -o NAME,SIZE,PARTLABEL,MOUNTPOINTS; cat /proc/swaps
+sudo sfdisk --part-label /dev/sda 3 homelab-data     # only if the name is missing, check the number first
 ```
 
 Check the CPU flags (expected: no AVX, which is the reason for the image checks in
@@ -94,7 +110,8 @@ Edit the three copies (all gitignored):
 - `group_vars/all/local.yml`: add your SSH public key to `admin_ssh_public_keys`. Leave
   `tailscale_authkey` empty for now if you have no key yet.
 - `host_vars/minipc/local.yml`: **delete the static-network block** for now so the host
-  stays on DHCP (`network_mode: dhcp`).
+  stays on DHCP (`network_mode: dhcp`). Set `encrypted_data_device`. Leave the guard's token on `CHANGE_ME`
+  until you have the bot.
 
 Dry run, then the real run:
 
@@ -103,6 +120,9 @@ ansible-playbook ansible/playbooks/minipc.yml --limit minipc --check --diff
 ansible-playbook ansible/playbooks/minipc.yml --limit minipc
 ansible-playbook ansible/playbooks/minipc.yml --limit minipc   # expect changed=0
 ```
+
+The first run reports that the encrypted data is not set up yet and leaves Docker switched off. Continue with
+"Encrypted data" in [lock-and-unlock](lock-and-unlock.md), then run the playbook again.
 
 Open a **second terminal** with an SSH session before the first real run, so a mistake in
 SSH or firewall configuration cannot lock you out.
@@ -120,5 +140,7 @@ ssh root@minipc                                       # must be refused
 - [ ] Set `network_mode: static` and real values in `host_vars/minipc/local.yml` (see the
       site's guest-network range, [open questions](../open-questions.md) 3 and 4).
 - [ ] Join Tailscale ([remote-access](remote-access.md)) and confirm you can reach the host over the tailnet.
-- [ ] Unplug and plug the power: the host must boot by itself.
+- [ ] Finish [lock-and-unlock](lock-and-unlock.md), including the checks at its end.
+- [ ] Unplug and plug the power: the host must boot by itself, report that the data is locked, and be
+      unlocked from another network.
 - [ ] Telegram test: `sudo notify-telegram "test"` arrives.

@@ -18,3 +18,5 @@ Items that need an answer from the maintainer or a check on site. Not decided he
 | 12 | GPU server: Secure Boot on or off (NVIDIA DKMS modules need signing)? | `nvidia_driver` role | open |
 | 13 | Does the LAN guest port stay a guest port when the guest Wi-Fi is off? Does the guest network allow outgoing UDP? | [ADR 0011](adr/0011-tailnet-access-rules.md) | open, test on site |
 | 14 | Does the intended use fit Tailscale's free plan (non-commercial use only)? | [ADR 0011](adr/0011-tailnet-access-rules.md) | open, before go-live |
+| 15 | Does an SSH key in the laptop's security chip work together with `ssh_hardening_require_verification`? | [remote-access](runbooks/remote-access.md) | open, before go-live |
+| 16 | Do passkeys on the phones of all users work with the tailnet address, also after a restore? | [ADR 0012](adr/0012-login-read-confirmation-and-lock.md) | open, during setup |

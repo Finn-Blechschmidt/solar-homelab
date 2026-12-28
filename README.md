@@ -7,7 +7,8 @@ Infrastructure as code for a **solar-aware two-node homelab**: a low-power mini 
 runs 24/7 as the control plane, and a GPU server wakes up only when there is work
 to do, preferably when the photovoltaic (PV) system produces surplus power.
 
-> **Status:** 🚧 Phase 0 – repository skeleton. See the [roadmap](#roadmap).
+> **Status:** 🚧 Built and tested on a laptop and in a VM, not yet running on the real machines.
+> See the [roadmap](#roadmap).
 
 ## Why
 
@@ -58,6 +59,8 @@ Key ideas (details and trade-offs in [`docs/adr/`](docs/adr/)):
 | OS / config | Debian stable (minimal) + Ansible |
 | Network | Router guest LAN for isolation, remote access only via Tailscale, no port forwarding |
 | Jobs | Pull model: the GPU worker fetches jobs from a PostgreSQL queue after wake-up |
+| Access | Passkeys only, new browsers and every reading sign-in are reported by Telegram, with a lock button |
+| Data | Encrypted partition and encrypted backup copies; the password is typed after every start |
 | Secrets | Never in this repository – not even encrypted |
 | Apps | Built and versioned in their own repositories, deployed here as container images |
 

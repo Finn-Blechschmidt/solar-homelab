@@ -24,6 +24,8 @@ laptop and the test VM are arm64 and cannot show this.
 | `solar-job-runner` | – | expected yes | Native modules load on an emulated CPU without AVX; **verify on the Futro** |
 | Paperless-ngx | 3.6.3 | probably, one part open | Text recognition, search index and calculation libraries work on an emulated CPU without AVX. The web server (granian) crashes in the emulator on every CPU type, so only the Futro can tell. Needs about 700 MB of memory |
 | `valkey/valkey` | 9-alpine | expected yes | No documented AVX requirement; **verify on the Futro** |
+| Pocket ID | 3.5.0 | expected yes | Starts, creates its database and reports healthy on an emulated CPU without AVX; **verify on the Futro** |
+| `caddy` | 2.11-alpine | expected yes | Written in Go like Pocket ID, no documented AVX requirement; **verify on the Futro** |
 | `timeblocking` | – | unknown | Placeholder; check once the image exists |
 
 Quick check on the Futro: `grep -c avx /proc/cpuinfo` prints `0`, and

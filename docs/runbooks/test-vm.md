@@ -59,9 +59,23 @@ Afterwards verify on the VM:
 scripts/test-vm.sh ssh 'sudo sshd -T | grep -E "permitrootlogin|passwordauthentication"; sudo nft list table inet homelab; systemctl list-timers | grep -E "homelab|pg-backup"'
 ```
 
+## Encrypted data and lock
+
+The VM has a second, empty disk. Set `encrypted_data_device: /dev/disk/by-id/virtio-homelab-data`, run the
+playbook, then `scripts/test-vm.sh ssh -t sudo homelab-data init` and the playbook again. Use a password that
+is not used anywhere else.
+
+The backup test needs Docker and restic, which the playbook installs:
+
+```bash
+tar cf - scripts/tests ansible/roles/postgres_backup/files compose/minipc/postgres \
+  | scripts/test-vm.sh ssh 'mkdir -p test && tar xf - -C test'
+scripts/test-vm.sh ssh 'cd test && sudo scripts/tests/test_backup.sh'
+```
+
 ## Reset
 
 ```bash
 scripts/test-vm.sh stop
-scripts/test-vm.sh reset      # removes the overlay disk; `create` + `start` gives a fresh VM
+scripts/test-vm.sh reset      # removes both disks; `create` + `start` gives a fresh VM
 ```

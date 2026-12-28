@@ -10,11 +10,14 @@ and pulls that work from the mini PC. Decisions behind this are in [`adr/`](adr/
 |---|---|---|
 | PostgreSQL (one instance, separate databases) | minipc | App data and the job queue ([ADR 0010](adr/0010-shared-postgresql-instance.md)) |
 | Job API, scheduler and bot (`solar-job-runner`, own repo) | minipc | Accept jobs, wake the GPU node, expose jobs to the worker, deliver results and answer questions by Telegram |
+| Proxy (Caddy) and login (Pocket ID, passkeys only) | minipc | The only way to the web applications ([ADR 0012](adr/0012-login-read-confirmation-and-lock.md)) |
+| `homelab-guard` | minipc, outside Docker | Confirms new browsers, reports every reading sign-in by Telegram, lock button |
+| Encrypted data partition | minipc | Everything of Docker, documents, backups ([ADR 0013](adr/0013-encryption-at-rest.md)) |
 | Document archive (Paperless-ngx) | minipc | Scanned documents with full-text search |
 | App containers (e.g. timeblocking app, Telegram bots, dashboard) | minipc | Built in their own repos, deployed here as images |
 | Wake-on-LAN sender | minipc | Powers on `gpu-server` |
 | Monitoring + alerting | minipc (+ external heartbeat) | [ADR 0008](adr/0008-monitoring-and-alerting.md) |
-| Backup, copy and restore test timers | minipc, copy to gpu-server | [ADR 0007](adr/0007-backups.md) |
+| Backup, encrypted copy and restore test timers | minipc, copy to gpu-server | [ADR 0007](adr/0007-backups.md) |
 | Job worker (`solar-job-runner`) | gpu-server | Pulls jobs, runs them with the local LLM, returns results |
 | LLM server (Ollama or llama.cpp) | gpu-server | Local inference |
 | Speech server (Kokoro) | gpu-server | Reads the briefing aloud, on the CPU |
@@ -41,6 +44,8 @@ flowchart TB
 - Both servers sit in the router's guest LAN, so a compromised server cannot reach the
   household network. No port forwarding; remote access is Tailscale only,
   with [access rules](adr/0011-tailnet-access-rules.md) per person and server.
+- On `tailscale0` the host firewall admits only SSH. Web traffic goes through `tailscale serve`, which the lock
+  switches off.
 - Known consequence: the mini PC cannot reach devices in the home network, including a
   PV inverter ([ADR 0009](adr/0009-pv-data-access.md)).
 
@@ -81,7 +86,8 @@ sequenceDiagram
 |---|---|---|
 | GPU server does not wake | No worker heartbeat within timeout after WoL | Retry WoL, then Telegram alert; fixed-schedule jobs use their fallback |
 | Job hangs | Visibility timeout expires | Job returns to the queue (bounded retries), alert after the last one |
-| Power outage | minipc heartbeat missing externally | Alert via external heartbeat service ([ADR 0008](adr/0008-monitoring-and-alerting.md)); mini PC boots after AC loss |
+| Power outage | minipc heartbeat missing externally | Alert via external heartbeat service ([ADR 0008](adr/0008-monitoring-and-alerting.md)); mini PC boots after AC loss, but its applications wait until an administrator unlocks the data |
+| Somebody else uses an account | Telegram message at every reading sign-in | Lock button: web access off, data closed |
 | LLM unavailable | Job fails or deadline reached | Fallback, e.g. morning briefing without LLM summary |
 
 ## Environments
