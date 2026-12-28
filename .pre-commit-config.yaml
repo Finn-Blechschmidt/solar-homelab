@@ -38,11 +38,11 @@ repos:
         types: [text]
         stages: [pre-commit, commit-msg]
       - id: check-private-data-tests
-        name: unit tests for the private-data check
+        name: unit tests for the scripts and the inventory
         entry: python3 -m unittest discover -s scripts/tests -t scripts
         language: system
         pass_filenames: false
-        files: ^scripts/(check_private_data\.py|tests/)
+        files: ^(scripts/(check_private_data\.py|tests/)|ansible/inventory/)
 
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0

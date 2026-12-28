@@ -1,7 +1,8 @@
 ---
 # Non-sensitive defaults for all hosts.
 # Real or secret values go into group_vars/all/local.yml (gitignored),
-# see local.yml.example next to this file.
+# see local.yml.example next to this file. Files are read in alphabetical order and the last one
+# wins, so this file must sort before local.yml.
 
 timezone: Europe/Berlin
 admin_user: ops

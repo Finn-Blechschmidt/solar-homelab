@@ -16,7 +16,7 @@ base_packages:
   - jq
   - vim-tiny
 
-# Timezone and admin account (see group_vars/all/main.yml).
+# Timezone and admin account (see group_vars/all/defaults.yml).
 base_timezone: "{{ timezone | default('Europe/Berlin') }}"
 base_admin_user: "{{ admin_user | default('ops') }}"
 base_admin_ssh_public_keys: "{{ admin_ssh_public_keys | default([]) }}"
