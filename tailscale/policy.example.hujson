@@ -1,0 +1,75 @@
+// Example tailnet policy file (docs/adr/0011). Everything that is not listed is denied.
+//
+// Copy to policy.hujson (gitignored), fill in the real accounts and paste it into the
+// admin console under "Access controls". Tailscale runs the tests below on every save
+// and rejects the file if one of them fails.
+{
+  "groups": {
+    // May administer the servers
+    "group:admins": ["admin@example.com"],
+    // May only use the web applications
+    "group:users": ["user@example.com"],
+  },
+
+  "tagOwners": {
+    "tag:controller": ["group:admins"], // minipc
+    "tag:worker": ["group:admins"], // gpu-server
+  },
+
+  "grants": [
+    // Administration over SSH
+    {
+      "src": ["group:admins"],
+      "dst": ["tag:controller", "tag:worker"],
+      "ip": ["tcp:22", "icmp:*"],
+    },
+    // Web applications over HTTPS; 8444 is the document archive (DOCUMENTS_URL)
+    {
+      "src": ["group:admins", "group:users"],
+      "dst": ["tag:controller"],
+      "ip": ["tcp:443", "tcp:8444"],
+    },
+    // The worker fetches jobs and returns results
+    {
+      "src": ["tag:worker"],
+      "dst": ["tag:controller"],
+      "ip": ["tcp:8080"],
+    },
+    // Second copy of the backups (rsync over SSH)
+    {
+      "src": ["tag:controller"],
+      "dst": ["tag:worker"],
+      "ip": ["tcp:22"],
+    },
+  ],
+
+  // Tailscale SSH stays off: a shell always needs the SSH key as well.
+  "ssh": [],
+
+  "tests": [
+    {
+      "src": "group:admins",
+      "proto": "tcp",
+      "accept": ["tag:controller:22", "tag:worker:22", "tag:controller:443", "tag:controller:8444"],
+      "deny": ["tag:controller:5432", "tag:controller:8080", "tag:worker:11434"],
+    },
+    {
+      "src": "group:users",
+      "proto": "tcp",
+      "accept": ["tag:controller:443", "tag:controller:8444"],
+      "deny": ["tag:controller:22", "tag:controller:5432", "tag:controller:8080", "tag:worker:22"],
+    },
+    {
+      "src": "tag:worker",
+      "proto": "tcp",
+      "accept": ["tag:controller:8080"],
+      "deny": ["tag:controller:22", "tag:controller:443", "tag:controller:5432", "group:admins:22"],
+    },
+    {
+      "src": "tag:controller",
+      "proto": "tcp",
+      "accept": ["tag:worker:22"],
+      "deny": ["tag:worker:11434", "group:admins:22", "group:users:443"],
+    },
+  ],
+}

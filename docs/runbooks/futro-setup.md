@@ -119,6 +119,6 @@ ssh root@minipc                                       # must be refused
 
 - [ ] Set `network_mode: static` and real values in `host_vars/minipc/local.yml` (see the
       site's guest-network range, [open questions](../open-questions.md) 3 and 4).
-- [ ] Join Tailscale (auth key in `local.yml`) and confirm you can reach the host over the tailnet.
+- [ ] Join Tailscale ([remote-access](remote-access.md)) and confirm you can reach the host over the tailnet.
 - [ ] Unplug and plug the power: the host must boot by itself.
 - [ ] Telegram test: `sudo notify-telegram "test"` arrives.

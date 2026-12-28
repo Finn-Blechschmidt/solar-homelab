@@ -39,7 +39,8 @@ flowchart TB
 ```
 
 - Both servers sit in the router's guest LAN, so a compromised server cannot reach the
-  household network. No port forwarding; remote access is Tailscale only.
+  household network. No port forwarding; remote access is Tailscale only,
+  with [access rules](adr/0011-tailnet-access-rules.md) per person and server.
 - Known consequence: the mini PC cannot reach devices in the home network, including a
   PV inverter ([ADR 0009](adr/0009-pv-data-access.md)).
 

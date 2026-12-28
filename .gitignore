@@ -27,6 +27,7 @@ secrets/
 id_*
 !id_*.pub
 tailscale-authkey*
+tailscale/policy.hujson
 *token*.txt
 
 # Personal schedules and watched pages of the job system

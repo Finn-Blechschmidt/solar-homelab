@@ -16,3 +16,5 @@ Items that need an answer from the maintainer or a check on site. Not decided he
 | 10 | Debian 13 on the Futro: any hardware problems? Fall back to Debian 12 if so. | [ADR 0004](adr/0004-debian-and-ansible.md) | open, test in phase 2 |
 | 11 | LLM server backend: Ollama or llama.cpp server? (see `ansible/roles/llm_server/README.md`) | Phase 3, ADR to follow | open |
 | 12 | GPU server: Secure Boot on or off (NVIDIA DKMS modules need signing)? | `nvidia_driver` role | open |
+| 13 | Does the LAN guest port stay a guest port when the guest Wi-Fi is off? Does the guest network allow outgoing UDP? | [ADR 0011](adr/0011-tailnet-access-rules.md) | open, test on site |
+| 14 | Does the intended use fit Tailscale's free plan (non-commercial use only)? | [ADR 0011](adr/0011-tailnet-access-rules.md) | open, before go-live |

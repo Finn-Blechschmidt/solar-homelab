@@ -5,5 +5,6 @@ Step-by-step guides for manual operations that cannot (or should not) be automat
 | Runbook | Purpose |
 |---|---|
 | [futro-setup](futro-setup.md) | Install the mini PC |
+| [remote-access](remote-access.md) | Set up the guest network, Tailscale and its access rules |
 | [test-vm](test-vm.md) | Test the playbooks in a VM on the laptop |
 | [restore](restore.md) | Restore a database, the documents or the whole mini PC |

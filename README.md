@@ -74,6 +74,7 @@ Key ideas (details and trade-offs in [`docs/adr/`](docs/adr/)):
 │   ├── adr/            # architecture decision records
 │   ├── runbooks/       # step-by-step operational guides
 │   └── hardware.md
+├── tailscale/          # example access rules for the tailnet
 ├── scripts/            # helper and CI scripts
 └── .github/workflows/  # lint + secret scanning
 ```
