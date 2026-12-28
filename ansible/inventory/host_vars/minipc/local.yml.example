@@ -12,3 +12,7 @@ network_static_ipv4_dns:
 # Wake-on-LAN target: MAC address of the GPU server's onboard NIC
 wol_target_mac: "00:00:5E:00:53:01"
 wol_target_broadcast: 192.0.2.255
+
+# Backup: enable once the document archive and the GPU server exist
+# postgres_backup_file_dirs: [/srv/documents]
+# postgres_backup_sync_target: gpu-server:/srv/backups/minipc

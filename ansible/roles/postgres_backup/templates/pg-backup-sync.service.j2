@@ -1,0 +1,10 @@
+[Unit]
+Description=Copy the backups to the second machine
+Wants=network-online.target
+After=network-online.target
+OnFailure=homelab-failure@%n.service
+
+[Service]
+Type=oneshot
+StateDirectory=homelab-backup
+ExecStart=/usr/local/bin/pg-backup-sync

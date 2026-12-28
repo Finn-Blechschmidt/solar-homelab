@@ -1,0 +1,9 @@
+[Unit]
+Description=Restore the newest backup into a throw-away database
+After=docker.service
+Requires=docker.service
+OnFailure=homelab-failure@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/pg-restore-test

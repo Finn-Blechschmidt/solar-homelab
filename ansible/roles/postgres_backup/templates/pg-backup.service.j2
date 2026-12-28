@@ -1,5 +1,5 @@
 [Unit]
-Description=Nightly PostgreSQL dump
+Description=Nightly backup of databases and files
 After=docker.service
 Requires=docker.service
 OnFailure=homelab-failure@%n.service

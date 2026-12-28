@@ -25,6 +25,7 @@
   loop:
     - pg-backup.sh
     - pg-backup-sync.sh
+    - pg-restore-test.sh
 
 - name: Install systemd units
   ansible.builtin.template:
@@ -36,11 +37,25 @@
   loop:
     - pg-backup.service
     - pg-backup.timer
+    - pg-backup-sync.service
+    - pg-backup-sync.timer
+    - pg-restore-test.service
+    - pg-restore-test.timer
   notify: Reload systemd
 
-- name: Enable the nightly backup timer
+- name: Enable the backup and restore test timers
   ansible.builtin.systemd_service:
-    name: pg-backup.timer
+    name: "{{ item }}"
     enabled: true
     state: started
+    daemon_reload: true
+  loop:
+    - pg-backup.timer
+    - pg-restore-test.timer
+
+- name: Enable the copy only if a target is configured
+  ansible.builtin.systemd_service:
+    name: pg-backup-sync.timer
+    enabled: "{{ postgres_backup_sync_target | length > 0 }}"
+    state: "{{ 'started' if postgres_backup_sync_target | length > 0 else 'stopped' }}"
     daemon_reload: true

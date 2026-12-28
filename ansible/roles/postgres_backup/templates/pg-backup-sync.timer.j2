@@ -1,0 +1,8 @@
+[Unit]
+Description=Copy the backups as soon as the second machine is on
+
+[Timer]
+OnCalendar={{ postgres_backup_sync_schedule }}
+
+[Install]
+WantedBy=timers.target

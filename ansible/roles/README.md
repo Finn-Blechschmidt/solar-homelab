@@ -19,6 +19,6 @@ Small, self-written roles, one concern each. Conventions:
 | `docker` | minipc | Docker Engine + Compose plugin from the official repo |
 | `wol` | minipc | `wake-gpu-server` command |
 | `alerting` | minipc | Telegram helper, host heartbeat timer, failure notifier |
-| `postgres_backup` | minipc | Nightly `pg_dump`, rotation, sync script |
+| `postgres_backup` | minipc | Nightly backup of databases and documents, copy to the GPU server, monthly restore test |
 | `wol_enable` | gpu-server | Persistent Wake-on-LAN on the NIC (needs the BIOS setting too) |
 | `nvidia_driver`, `nvidia_container_toolkit`, `llm_server`, `job_worker`, `auto_shutdown` | gpu-server | **Placeholders** (disabled, fail if enabled): design notes and TODOs in each README |

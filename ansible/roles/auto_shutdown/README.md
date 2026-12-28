@@ -10,6 +10,7 @@ of the GPU server is not final yet, so nothing here has been tested.
 - A systemd timer runs a small script every minute. It shuts the host down only if
   (a) the job API reports an empty queue and no running job for `auto_shutdown_grace_minutes`,
   and (b) the "stay awake" flag is absent.
+- Also wait while a backup copy is running (`pgrep rsync`); an interrupted copy is only repeated an hour later.
 - The flag lets the admin keep the machine on while working manually (`touch` it over SSH, or
   set it through the dashboard/Telegram later). The script must fail safe: if the job API is
   unreachable it does **not** shut down and raises an alert.
@@ -18,6 +19,6 @@ of the GPU server is not final yet, so nothing here has been tested.
 
 ## TODO
 
-- [ ] Queue-status endpoint in the job API
+- [x] Queue-status endpoint in the job API (`GET /v1/worker/shutdown-status`, includes "stay awake")
 - [ ] Script + timer + flag handling, with unit tests for the decision logic
 - [ ] Telegram alert when the shutdown is skipped because the API is unreachable

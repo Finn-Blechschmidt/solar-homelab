@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Create one database and one least-privilege role with the same name.
+# The password is read from standard input, so it does not show up in the process list:
+#   docker exec -i postgres create-app-database myapp    # then type the password
+set -euo pipefail
+
+name="${1:?usage: create-app-database <name>  (password on standard input)}"
+IFS= read -r password
+if [[ ! "$name" =~ ^[a-z][a-z0-9_]*$ || -z "$password" ]]; then
+  echo "create-app-database: invalid name or empty password" >&2
+  exit 1
+fi
+
+export APP_PASSWORD="$password"
+psql -v ON_ERROR_STOP=1 --username "${POSTGRES_USER:-postgres}" --dbname postgres -v app_name="$name" <<'SQL'
+\getenv app_password APP_PASSWORD
+SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', :'app_name', :'app_password') \gexec
+SELECT format('CREATE DATABASE %I OWNER %I', :'app_name', :'app_name') \gexec
+SELECT format('REVOKE ALL ON DATABASE %I FROM PUBLIC', :'app_name') \gexec
+SQL

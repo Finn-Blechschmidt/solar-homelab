@@ -35,3 +35,14 @@ Failed or missing backups raise an alert ([ADR 0008](0008-monitoring-and-alertin
 - Bad: the GPU server and mini PC share a site; fire or theft takes both. The external disk
   only helps if stored apart. A "stay awake" gap or a failed wake delays the copy by a day.
 - Follow-up: choose the external disk (open question).
+
+## Update 2026-12-28
+
+| Step | Change |
+|---|---|
+| Dump | Also saves configured directories, such as the document archive. Unchanged files are hard links to the previous backup. |
+| Copy | An hourly timer starts it as soon as the GPU server is on. It never deletes because something is missing on the mini PC; the target keeps 90 days. |
+| Restore test | Automatic and monthly instead of quarterly: the newest backup is loaded into a throw-away container. |
+
+Until the GPU server is set up, there is only one copy, on the same disk as the data. The external
+disk is therefore needed before important documents are stored.

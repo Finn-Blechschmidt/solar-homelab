@@ -5,9 +5,17 @@ postgres_backup_user: postgres
 postgres_backup_dir: /var/backups/postgres
 postgres_backup_keep_days: 14
 
-# Nightly dump time (systemd OnCalendar syntax).
-postgres_backup_schedule: "*-*-* 02:30:00"
+# Directories saved together with the databases, e.g. the document archive.
+# A directory that is listed but missing makes the backup fail.
+postgres_backup_file_dirs: []
 
-# Where the morning copy goes (user@host:/path over SSH, e.g. the GPU server
-# over Tailscale). Empty disables the sync script's target.
+# Schedules in systemd OnCalendar syntax.
+postgres_backup_schedule: "*-*-* 02:30:00"
+postgres_backup_restore_test_schedule: "*-*-01 04:30:00"
+postgres_backup_sync_schedule: "*-*-* *:10:00"
+
+# Second copy (user@host:/path over SSH, e.g. the GPU server over Tailscale).
+# Empty disables the copy.
 postgres_backup_sync_target: ""
+postgres_backup_sync_keep_days: 90
+postgres_backup_sync_alert_days: 4
