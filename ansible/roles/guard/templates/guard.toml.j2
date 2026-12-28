@@ -1,0 +1,17 @@
+# Managed by Ansible (role: guard). Contains secrets.
+bot_token = {{ guard_bot_token | to_json }}
+key = {{ guard_key | to_json }}
+telegram_api = {{ guard_telegram_api | to_json }}
+language = {{ guard_language | to_json }}
+port = {{ guard_port }}
+unlock_hint = {{ guard_unlock_hint | to_json(ensure_ascii=False) }}
+quiet_apps = {{ guard_quiet_apps | to_json(ensure_ascii=False) }}
+{% for person in guard_people %}
+
+[[person]]
+name = {{ person.name | to_json(ensure_ascii=False) }}
+chat_id = {{ person.chat_id | int }}
+tailscale_login = {{ person.tailscale_login | to_json }}
+login_user_id = {{ person.login_user_id | default('') | to_json }}
+admin = {{ person.admin | default(false) | to_json }}
+{% endfor %}

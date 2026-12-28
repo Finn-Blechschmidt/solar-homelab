@@ -1,0 +1,52 @@
+---
+- name: Note that the guard is not configured
+  ansible.builtin.debug:
+    msg: "guard_bot_token is not set: there are no sign-in messages and no lock button."
+  when: guard_bot_token in ['', 'CHANGE_ME']
+
+- name: Install homelab-guard
+  when: guard_bot_token not in ['', 'CHANGE_ME']
+  block:
+    - name: Create the system user
+      ansible.builtin.user:
+        name: homelab-guard
+        system: true
+        shell: /usr/sbin/nologin
+        home: /nonexistent
+        create_home: false
+        groups: systemd-journal  # reads SSH sign-ins
+
+    - name: Install the program
+      ansible.builtin.copy:
+        src: homelab_guard.py
+        dest: /usr/local/sbin/homelab-guard
+        owner: root
+        group: root
+        mode: "0755"
+      notify: Restart homelab-guard
+
+    - name: Write the configuration (contains secrets)
+      ansible.builtin.template:
+        src: guard.toml.j2
+        dest: /etc/homelab/guard.toml
+        owner: root
+        group: homelab-guard
+        mode: "0640"
+      no_log: true
+      notify: Restart homelab-guard
+
+    - name: Install the systemd unit
+      ansible.builtin.template:
+        src: homelab-guard.service.j2
+        dest: /etc/systemd/system/homelab-guard.service
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart homelab-guard
+
+    - name: Enable and start homelab-guard
+      ansible.builtin.systemd_service:
+        name: homelab-guard
+        enabled: true
+        state: started
+        daemon_reload: true

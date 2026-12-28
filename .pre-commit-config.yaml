@@ -44,6 +44,13 @@ repos:
         pass_filenames: false
         files: ^(scripts/(check_private_data\.py|tests/)|ansible/inventory/)
 
+      - id: guard-tests
+        name: unit tests for homelab-guard
+        entry: python3 ansible/roles/guard/tests/test_guard.py
+        language: system
+        pass_filenames: false
+        files: ^ansible/roles/guard/
+
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0
     hooks:

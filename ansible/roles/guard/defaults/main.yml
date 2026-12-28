@@ -1,0 +1,23 @@
+---
+# Own Telegram bot, separate from other bots: only one program can read the buttons of a bot.
+# While the token is empty or CHANGE_ME, the role is skipped.
+guard_bot_token: ""
+
+# Shared with Caddy and Pocket ID (GUARD_KEY in compose/minipc/.env), at least 24 characters.
+guard_key: ""
+
+guard_language: en
+guard_port: 9099
+guard_telegram_api: https://api.telegram.org
+guard_unlock_hint: "ssh -t {{ admin_user | default('ops') }}@{{ inventory_hostname }} sudo homelab-data unlock"
+
+# Names of the applications in Pocket ID that only accept new data. All others cause a message.
+guard_quiet_apps: []
+
+# Real values only in local.yml. The name appears in messages.
+guard_people: []
+#  - name: alex
+#    chat_id: 1
+#    tailscale_login: alex@example.com
+#    login_user_id: ""      # ID of the account in Pocket ID
+#    admin: true            # is informed about SSH and restarts
