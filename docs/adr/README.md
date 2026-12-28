@@ -18,3 +18,5 @@ supersedes them instead.
 | [0009](0009-pv-data-access.md) | PV data access from the guest LAN | proposed |
 | [0010](0010-shared-postgresql-instance.md) | One PostgreSQL instance, separate databases | accepted |
 | [0011](0011-tailnet-access-rules.md) | Access rules for the tailnet | accepted (to verify on site) |
+| [0012](0012-login-read-confirmation-and-lock.md) | Login, confirmed reading and an emergency lock | accepted (to verify on the mini PC) |
+| [0013](0013-encryption-at-rest.md) | Encryption of data and backups | accepted (to verify on the mini PC) |

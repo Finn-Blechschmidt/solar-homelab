@@ -44,5 +44,7 @@ Failed or missing backups raise an alert ([ADR 0008](0008-monitoring-and-alertin
 | Copy | An hourly timer starts it as soon as the GPU server is on. It never deletes because something is missing on the mini PC; the target keeps 90 days. |
 | Restore test | Automatic and monthly instead of quarterly: the newest backup is loaded into a throw-away container. |
 
+The copy on the GPU server is encrypted as well, see [ADR 0013](0013-encryption-at-rest.md).
+
 Until the GPU server is set up, there is only one copy, on the same disk as the data. The external
 disk is therefore needed before important documents are stored.

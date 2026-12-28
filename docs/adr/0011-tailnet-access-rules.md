@@ -76,3 +76,12 @@ Tailscale itself cannot add a device either.
 ### 4. Firewall router
 
 - Good: no external service, the router's VPN can be used. Bad: extra hardware to buy and maintain.
+
+## Update 2026-12-28
+
+| Open point | Solution |
+|---|---|
+| Login for the web applications | [ADR 0012](0012-login-read-confirmation-and-lock.md) |
+| SSH key with fingerprint or PIN | `ssh_hardening_require_verification`, off until a suitable key has been tried out |
+| Firewall rules on `tailscale0` | Only SSH is open. Web traffic goes through `tailscale serve` |
+| Encryption of data and copies | [ADR 0013](0013-encryption-at-rest.md) |
