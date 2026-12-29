@@ -346,7 +346,9 @@ class SignIns(Case):
         self.assertEqual([m[0] for m in messages], [11, 22])
         self.assertIn("something new", messages[0][1])
         self.event("PASSKEY_ADDED", app="")
-        self.assertIn("neuer Passkey", self.sent()[0][1])
+        text = self.sent()[0][1]
+        self.assertIn("neuer Passkey", text)
+        self.assertRegex(text, r"Gerät: \S+", "whose device it was")
 
     def test_a_late_message_shows_the_date(self):
         self.time = 1_800_000_000.0 + hg.DAY

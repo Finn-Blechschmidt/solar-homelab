@@ -86,7 +86,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "confirmed": "✅ New browser confirmed by {by}\nPerson: {person}\n"
         "Device: {device} · {agent}\nTime: {time}",
         "stranger": "⚠️ An unknown device tried to open the server\nDevice: {device}\nTime: {time}",
-        "change": "⚠️ Sign-in settings changed: {what}\nAccount: {person}\nTime: {time}",
+        "change": "⚠️ Sign-in settings changed: {what}\nAccount: {person}\n"
+        "Device: {device} · {agent}\nTime: {time}",
         # Waiting page
         "title": "Server",
         "wait": "This browser is new here. It needs a confirmation once.",
@@ -157,7 +158,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "confirmed": "✅ Neuer Browser bestätigt von {by}\nPerson: {person}\n"
         "Gerät: {device} · {agent}\nZeit: {time}",
         "stranger": "⚠️ Ein unbekanntes Gerät wollte auf den Server\nGerät: {device}\nZeit: {time}",
-        "change": "⚠️ Anmeldung geändert: {what}\nKonto: {person}\nZeit: {time}",
+        "change": "⚠️ Anmeldung geändert: {what}\nKonto: {person}\n"
+        "Gerät: {device} · {agent}\nZeit: {time}",
         "title": "Server",
         "wait": "Dieser Browser ist hier neu. Er muss einmal bestätigt werden.",
         "wait_how": "Öffne {address} in einem Browser, der schon bestätigt ist, deinem eigenen oder dem eines "
@@ -806,7 +808,8 @@ class Guard:
     def unreadable(self, line: bytes) -> None:
         """Report what cannot be understood, for example after an update of Pocket ID."""
         if self.store.add_event(hashlib.sha256(line).hexdigest(), self.now(), "UNREADABLE"):
-            self.send((), "change", what="?", person=self.texts["unknown"], at=self.now())
+            unknown = self.texts["unknown"]
+            self.send((), "change", what="?", person=unknown, device=unknown, agent="?", at=self.now())
 
     def ssh(self, cursor: str, at: float, message: str) -> None:
         match = re.match(r"Accepted \S+ for (\S+) from (\S+) port ", message)
