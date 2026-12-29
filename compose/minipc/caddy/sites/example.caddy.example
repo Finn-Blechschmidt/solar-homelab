@@ -1,7 +1,9 @@
-# Copy to <name>.caddy (gitignored). Included in the site for port 443.
-handle {
+# Copy to <name>.caddy (gitignored). One whole site: 8447 for the network app1, 8448 for app2.
+:8447 {
+	# Never leave this out: it asks homelab-guard whether the browser is known.
+	import known_browsers
 	reverse_proxy my-application:8080 {
-		# Only the own cookies, never the session of the login
+		# Only the own cookies, never the sessions of the login or of another application
 		header_up Cookie "my-session={http.request.cookie.my-session}"
 	}
 }

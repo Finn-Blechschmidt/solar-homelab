@@ -3,8 +3,9 @@
 | Profile | Services |
 |---|---|
 | (always) | `postgres`, one database per application; `caddy`, the only way in; `pocket-id`, the login |
-| `apps` | `job-api`, `job-scheduler`, `job-bot` (all from `solar-job-runner`), own applications |
+| `apps` | `job-api`, `job-scheduler`, `job-web` (all from `solar-job-runner`) |
 | `documents` | `documents` (Paperless-ngx) and its message broker |
+| `timeblocking` | Example of an own application. Its image does not exist yet |
 
 Every image must run on amd64 **without AVX**; results are tracked in
 [`docs/hardware.md`](../../docs/hardware.md).
@@ -21,10 +22,28 @@ cp <solar-job-runner>/config/schedules.example.toml config/schedules.toml
 cp <solar-job-runner>/config/watches.example.toml config/watches.toml
 cp <solar-job-runner>/config/briefing.toml config/
 docker compose up -d                   # database, proxy and login
-docker compose --profile apps up -d    # job system
+docker compose --profile apps up -d    # job system, after its client in Pocket ID exists
 ```
 
 Then set up the sign-in: [runbook](../../docs/runbooks/lock-and-unlock.md).
+
+## Networks
+
+Every application has its own network and none of them reaches another one. The shared services (`postgres`, `caddy`,
+`pocket-id`) join each. Only `job-scheduler` has access to the internet. Reasons and the complete list:
+[ADR 0018](../../docs/adr/0018-separate-applications.md).
+
+| Port of the tailnet | Goes to |
+|---|---|
+| 443 | Server page of `homelab-guard`, not part of this stack |
+| 8444 | `documents` |
+| 8445 | `pocket-id` |
+| 8446 | `job-web` |
+| 8447, 8448 | Own applications, networks `minipc_app1` and `minipc_app2` |
+| 8080 | `job-api`, for the GPU server only |
+
+The network `front` needs the host firewall (role `firewall`), which closes its way to the internet and opens the port of
+the guard. Without the guard Caddy lets nobody through.
 
 ## Document archive
 
@@ -41,15 +60,35 @@ Run [`documents/setup.py`](documents/setup.py) before anybody signs in, see "App
 
 ## Own web applications
 
-Copy `caddy/sites/example.caddy.example` to `caddy/sites/<name>.caddy` (gitignored) and restart `caddy`. The
-application joins the network `minipc_web` and publishes no port. Pass on only its own cookies: cookies ignore the
-port, so the browser also sends the session of the login.
+Two places are prepared, ports 8447 and 8448. The application can have an own compose file in its own directory. It
+publishes no port and joins the network of its place:
+
+```yaml
+services:
+  my-application:
+    image: ghcr.io/example/my-application:1.0.0
+    networks: [place]
+networks:
+  place: {name: minipc_app1, external: true}
+```
+
+1. Copy `caddy/sites/example.caddy.example` to `caddy/sites/<name>.caddy` (gitignored), enter port, name and cookies, and
+   restart `caddy`. Pass on only its own cookies: cookies ignore the port, so the browser also sends the session of
+   the login.
+2. Add it to `guard_apps`, and to `encrypted_data_sessions` if it keeps web sessions, both in the inventory.
+3. Sign-in through a client in Pocket ID. Inside the network its address is `http://pocket-id:1411`.
+4. Database: `docker exec -i postgres create-app-database <name>` (password on standard input), address `postgres:5432`.
+
+Only if it needs them: the network `minipc_link-documents` for the API of the archive (`http://documents:8000`) or
+`minipc_link-jobs` for the job API (`http://job-api:8080`, with an own token in `JOB_API_CLIENTS`). Each is meant for
+**one** application, because its members reach each other. A second one needs a second network in `compose.yml`.
 
 ## Notes
 
-- `job-scheduler` uses the host network, because Wake-on-LAN packets do not leave a bridge network.
-- Another application gets its database with
-  `docker exec -i postgres create-app-database <name>` (password on standard input) and joins the
-  network `minipc_backend`.
+- `job-scheduler` cannot send Wake-on-LAN packets, because they do not leave its network. It creates
+  `/run/homelab-wake/request`, and the role `wol` sends the packet.
+- `job-scheduler` reads `/run/homelab-status/status.json` of the role `status` for its line in the briefing.
+- PostgreSQL has no port on the host: `docker exec -it postgres psql -U postgres`.
+- After a change in `caddy/` restart the proxy: `docker compose restart caddy`.
 - The document archive stores everything below `DOCUMENTS_DIR`. Add this directory to
   `postgres_backup_file_dirs`, otherwise only its database is backed up.

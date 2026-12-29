@@ -1,34 +1,47 @@
-# The only way from the tailnet to the web applications (docs/adr/0012).
+# The only way from the tailnet to the web applications (docs/adr/0012, 0018).
 # tailscale serve (HTTPS) -> Caddy -> homelab-guard: "is this browser known?" -> application
+# Port 443 is the server page. It comes from homelab-guard itself and does not pass through here.
 {
 	admin off
 	auto_https off
+	order abort first
 	servers {
-		# tailscale serve on the host sets X-Forwarded-For to the address of the device.
-		trusted_proxies static private_ranges
+		# tailscale serve on the host sets X-Forwarded-For to the address of the device. Its connections arrive
+		# from this address. A container that sends such a header is not believed.
+		trusted_proxies static {$FRONT_GATEWAY}/32
 		trusted_proxies_strict
 	}
 }
 
-# Without an answer from homelab-guard nothing gets through.
+# Containers share a network with the proxy, but they have no business here.
+(tailnet_only) {
+	@container not remote_ip {$FRONT_GATEWAY}
+	abort @container
+	# tailscaled replaces X-Forwarded-For, but passes this one on as the browser sent it.
+	request_header X-Real-IP {client_ip}
+	# Applications ask Pocket ID who somebody is, not Tailscale.
+	request_header -Tailscale-*
+}
+
+# Without an answer from homelab-guard nothing gets through. Every site for people needs this line.
 (known_browsers) {
+	import tailnet_only
 	forward_auth http://guard:9099 {
-		uri /gate?  # the question mark drops the parameters of the page, e.g. login codes
-		header_up Authorization "Bearer {$GUARD_KEY}"
+		uri /gate? # the question mark drops the parameters of the page, e.g. login codes
+		header_up Authorization "Bearer {$GUARD_GATE_KEY}"
 		header_up X-Real-IP {client_ip}
 	}
 }
 
-# Cookies do not know ports: without this, every application would see the session of the login.
+# Cookies do not know ports: without this, every application would see the sessions of the login and the others.
 (without_login_cookies) {
 	header_up Cookie "__(Host|Secure)-[^=;]*=[^;]*(;\s*|$)" ""
 }
 
-# 443: own applications, one file each in sites/ (gitignored)
-:8443 {
-	import known_browsers
-	import sites/*.caddy
-	respond "Not found" 404
+# 8080: job API. Only the GPU server reaches this port (rules of the tailnet), and it needs its token.
+:8080 {
+	import tailnet_only
+	reverse_proxy job-api:8080
 }
 
 # 8444: document archive
@@ -47,5 +60,16 @@
 # 8445: login
 :8445 {
 	import known_browsers
-	reverse_proxy pocket-id:1411
+	reverse_proxy login-front:1411
 }
+
+# 8446: private page of the job system
+:8446 {
+	import known_browsers
+	reverse_proxy job-web:8081 {
+		header_up Cookie "__Host-jobs-session={http.request.cookie.__Host-jobs-session}; __Host-jobs-login={http.request.cookie.__Host-jobs-login}"
+	}
+}
+
+# 8447 and 8448: own applications, one whole site each in sites/ (gitignored)
+import sites/*.caddy
