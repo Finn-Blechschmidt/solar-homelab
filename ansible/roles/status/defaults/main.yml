@@ -1,0 +1,17 @@
+---
+status_interval: 5min
+
+# What this host has. The checks of the rest always run.
+status_encrypted: "{{ encrypted_data_device | default('') | length > 0 }}"
+status_data_mount: "{{ encrypted_data_mount | default('/srv/data') }}"
+status_guard: "{{ guard_gate_key | default('') not in ['', 'CHANGE_ME'] }}"
+status_backup: true
+status_ssh: true  # report until ssh_hardening_require_verification is on
+
+# Limits
+status_disk_percent: 85
+status_backup_local_days: 2
+status_backup_copy_days: 3
+status_restore_test_days: 40
+status_reboot_days: 7
+status_upgrade_days: 14

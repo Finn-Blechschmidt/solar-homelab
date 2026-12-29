@@ -1,0 +1,13 @@
+[Unit]
+Description=Check this host and write the result for the server page and the briefing
+After=homelab-guard.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homelab-status
+TimeoutStartSec=4min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/run/homelab-status

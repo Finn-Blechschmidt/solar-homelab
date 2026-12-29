@@ -1,0 +1,12 @@
+# Managed by Ansible (role: status).
+encrypted = {{ status_encrypted | bool | to_json }}
+guard = {{ status_guard | bool | to_json }}
+backup = {{ status_backup | bool | to_json }}
+ssh = {{ status_ssh | bool | to_json }}
+data_mount = {{ status_data_mount | to_json }}
+disk_percent = {{ status_disk_percent | int }}
+local_days = {{ status_backup_local_days | int }}
+copy_days = {{ status_backup_copy_days | int }}
+restore_test_days = {{ status_restore_test_days | int }}
+reboot_days = {{ status_reboot_days | int }}
+upgrade_days = {{ status_upgrade_days | int }}

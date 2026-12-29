@@ -1,0 +1,10 @@
+[Unit]
+Description=Check this host regularly
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec={{ status_interval }}
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

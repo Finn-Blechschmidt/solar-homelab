@@ -16,8 +16,6 @@
       tags: [tailscale]
     - role: docker
       tags: [docker]
-    - role: alerting
-      tags: [alerting]
     # GPU-specific
     - role: wol_enable
       tags: [wol]

@@ -1,0 +1,61 @@
+---
+- name: Create the homelab configuration directory
+  ansible.builtin.file:
+    path: /etc/homelab
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write the limits
+  ansible.builtin.template:
+    src: status.toml.j2
+    dest: /etc/homelab/status.toml
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Check the host now
+
+- name: Install homelab-status
+  ansible.builtin.copy:
+    src: homelab_status.py
+    dest: /usr/local/sbin/homelab-status
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Check the host now
+
+- name: Create the directory of the result at every start
+  ansible.builtin.template:
+    src: homelab-status.conf.j2
+    dest: /etc/tmpfiles.d/homelab-status.conf
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Create the directory of the result now
+  ansible.builtin.file:
+    path: /run/homelab-status
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install systemd units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - homelab-status.service
+    - homelab-status.timer
+  notify: Check the host now
+
+- name: Enable the timer
+  ansible.builtin.systemd_service:
+    name: homelab-status.timer
+    enabled: true
+    state: started
+    daemon_reload: true
