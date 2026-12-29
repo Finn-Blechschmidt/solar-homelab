@@ -18,9 +18,10 @@ Small, self-written roles, one concern each. Conventions:
 | `tailscale` | minipc | Apt repo, install, join with auth key |
 | `encrypted_data` | minipc | Encrypted partition for Docker, documents and backups; unlock, lock, `tailscale serve` |
 | `docker` | minipc | Docker Engine + Compose plugin from the official repo |
+| `compose_stack` | minipc | Copies `compose/minipc` to the host and starts it, also for updates |
 | `wol` | minipc | `wake-gpu-server` command |
 | `alerting` | minipc | Telegram helper, host heartbeat timer, failure notifier |
 | `guard` | minipc | Confirmation of new browsers, Telegram message at every reading sign-in, lock button |
-| `postgres_backup` | minipc | Nightly backup of databases and documents, encrypted copy to the GPU server, monthly restore test |
+| `postgres_backup` | minipc | Daily backup of databases, documents and stacks, encrypted copy to a NAS that cannot be deleted from here, monthly restore test |
 | `wol_enable` | gpu-server | Persistent Wake-on-LAN on the NIC (needs the BIOS setting too) |
 | `nvidia_driver`, `nvidia_container_toolkit`, `llm_server`, `job_worker`, `auto_shutdown` | gpu-server | **Placeholders** (disabled, fail if enabled): design notes and TODOs in each README |
