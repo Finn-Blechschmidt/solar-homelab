@@ -1,9 +1,8 @@
 [Unit]
-Description=Nightly backup of databases and files
+Description=Daily backup, at the time when the NAS switches itself on
 
 [Timer]
 OnCalendar={{ postgres_backup_schedule }}
-RandomizedDelaySec=5min
 Persistent=true
 
 [Install]

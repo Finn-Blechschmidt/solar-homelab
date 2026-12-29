@@ -1,8 +1,25 @@
 ---
-- name: Install restic for the encrypted copies
+- name: Check that the copy has its passwords
+  ansible.builtin.assert:
+    that:
+      - postgres_backup_copy_password not in ['', 'CHANGE_ME']
+      - postgres_backup_copy_login not in ['', 'CHANGE_ME']
+    fail_msg: Set postgres_backup_copy_password and postgres_backup_copy_login in local.yml, see nas-setup.md
+    quiet: true
+  when: postgres_backup_copy_repository | length > 0
+
+- name: Install the tools for the backup
   ansible.builtin.apt:
-    name: restic
+    name: [restic, rsync, jq, curl]
     state: present
+
+- name: Create the configuration directory
+  ansible.builtin.file:
+    path: /etc/homelab
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
 
 - name: Create the backup directory
   ansible.builtin.file:
@@ -21,29 +38,30 @@
     group: root
     mode: "0600"
 
-- name: Write the password for the encrypted copies
+- name: Write the passwords for the copies
   ansible.builtin.copy:
-    dest: "{{ postgres_backup_copy_password_file }}"
-    content: "{{ postgres_backup_copy_password }}\n"
+    dest: "{{ item.file }}"
+    content: "{{ item.password }}\n"
     owner: root
     group: root
     mode: "0600"
+  loop:
+    - { file: "{{ postgres_backup_copy_password_file }}", password: "{{ postgres_backup_copy_password }}" }
+    - { file: "{{ postgres_backup_copy_login_file }}", password: "{{ postgres_backup_copy_login }}" }
+  loop_control:
+    label: "{{ item.file }}"
   no_log: true
   when:
     - postgres_backup_storage_ready | bool
-    - postgres_backup_copy_password not in ['', 'CHANGE_ME']
+    - item.password not in ['', 'CHANGE_ME']
 
-- name: Install backup scripts
+- name: Install homelab-backup
   ansible.builtin.copy:
-    src: "{{ item }}"
-    dest: "/usr/local/bin/{{ item | regex_replace('\\.sh$', '') }}"
+    src: homelab-backup.sh
+    dest: /usr/local/bin/homelab-backup
     owner: root
     group: root
     mode: "0755"
-  loop:
-    - pg-backup.sh
-    - pg-backup-sync.sh
-    - pg-restore-test.sh
 
 - name: Install systemd units
   ansible.builtin.template:
@@ -53,27 +71,13 @@
     group: root
     mode: "0644"
   loop:
-    - pg-backup.service
-    - pg-backup.timer
-    - pg-backup-sync.service
-    - pg-backup-sync.timer
-    - pg-restore-test.service
-    - pg-restore-test.timer
+    - homelab-backup.service
+    - homelab-backup.timer
   notify: Reload systemd
 
-- name: Enable the backup and restore test timers
+- name: Enable the daily backup
   ansible.builtin.systemd_service:
-    name: "{{ item }}"
+    name: homelab-backup.timer
     enabled: true
     state: started
-    daemon_reload: true
-  loop:
-    - pg-backup.timer
-    - pg-restore-test.timer
-
-- name: Enable the copy only if a target is configured
-  ansible.builtin.systemd_service:
-    name: pg-backup-sync.timer
-    enabled: "{{ postgres_backup_copy_repository | length > 0 }}"
-    state: "{{ 'started' if postgres_backup_copy_repository | length > 0 else 'stopped' }}"
     daemon_reload: true

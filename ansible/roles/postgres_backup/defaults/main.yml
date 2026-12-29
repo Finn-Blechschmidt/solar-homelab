@@ -5,25 +5,49 @@ postgres_backup_user: postgres
 postgres_backup_dir: /var/backups/postgres
 postgres_backup_keep_days: 14
 
-# Directories saved together with the databases, e.g. the document archive.
-# A directory that is listed but missing makes the backup fail.
+# Directories saved together with the databases: the stacks with their .env, documents, files of own
+# applications. A directory that is listed but missing makes the backup fail.
 postgres_backup_file_dirs: []
+
+# <database>.<table>: saved without their contents.
+postgres_backup_excluded_tables: [jobs.confidential_payloads]
+
+# Encrypted partition whose header is saved as well. Empty: none.
+postgres_backup_luks_device: "{{ encrypted_data_device | default('') }}"
+
+# A backup does not start if less than this would be left on the disk.
+postgres_backup_min_free_mb: 2048
 
 # Set both if the backups are on storage that can be locked (role encrypted_data).
 postgres_backup_storage_ready: true
 postgres_backup_mount_point: ""
 
-# Schedules in systemd OnCalendar syntax.
-postgres_backup_schedule: "*-*-* 02:30:00"
-postgres_backup_restore_test_schedule: "*-*-01 04:30:00"
-postgres_backup_copy_schedule: "*-*-* *:10:00"
+# systemd OnCalendar syntax. The NAS switches itself on at the same time.
+postgres_backup_schedule: "*-*-* 09:00:00"
+# Longer runs are stopped and continue on the next day.
+postgres_backup_max_runtime: 20h
 
-# Encrypted second copy, e.g. sftp:backup@gpu-server:/srv/backups/minipc. Empty disables it.
-# The password is a secret for local.yml. Without it the copies cannot be read, so it also belongs into
-# the password manager and on paper.
+# --- Copy to the NAS (docs/runbooks/nas-setup.md) ---
+
+# rest:http://nas:8000/minipc/ for the rest-server on the NAS. Empty disables the copy.
 postgres_backup_copy_repository: ""
+postgres_backup_copy_wait_minutes: 60
+postgres_backup_copy_name: "{{ inventory_hostname }}"
+
+# Encrypts the copies. A secret for local.yml. Without it the copies cannot be read, so it also belongs into
+# the password manager and on paper.
 postgres_backup_copy_password: ""
 postgres_backup_copy_password_file: /etc/homelab/backup-password
-postgres_backup_copy_name: "{{ inventory_hostname }}"
-postgres_backup_copy_keep_days: 90
-postgres_backup_copy_alert_days: 4
+
+# Sign-in at the rest-server, the user name is also the name of the directory. Not worth keeping: a new one
+# is entered on both sides. The password is a secret for local.yml.
+postgres_backup_copy_user: "{{ inventory_hostname }}"
+postgres_backup_copy_login: ""
+postgres_backup_copy_login_file: "{{ postgres_backup_copy_password_file | dirname }}/backup-login"
+
+# Restore test from the newest copy, without a copy from the newest local backup.
+postgres_backup_restore_test_days: 30
+postgres_backup_restore_test_files: 25
+
+# Copies on an attached disk are deleted after this time, counted from the newest one. The NAS keeps everything.
+postgres_backup_disk_keep_days: 90

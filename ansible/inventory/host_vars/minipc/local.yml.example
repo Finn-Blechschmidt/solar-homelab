@@ -16,10 +16,13 @@ wol_target_broadcast: 192.0.2.255
 # Encrypted partition (docs/runbooks/futro-setup.md, step 5)
 # encrypted_data_device: /dev/disk/by-partlabel/homelab-data
 
-# Backup: enable once the document archive and the GPU server exist
-# postgres_backup_file_dirs: [/srv/data/documents]
-# postgres_backup_copy_repository: sftp:backup@gpu-server:/srv/backups/minipc
-# postgres_backup_copy_password: CHANGE_ME
+# Backup to the NAS (docs/runbooks/nas-setup.md, part 7)
+# postgres_backup_copy_repository: rest:http://nas:8000/minipc/
+# postgres_backup_copy_login: CHANGE_ME      # openssl rand -hex 24, its hash is in the file htpasswd on the NAS
+# postgres_backup_copy_password: CHANGE_ME   # openssl rand -hex 24. Without it no copy can be read: also on paper
+
+# Parts of compose/minipc to start in addition to database, proxy and login
+# compose_stack_profiles: [apps, documents]
 
 # Sign-in messages and lock button (docs/runbooks/lock-and-unlock.md)
 guard_bot_token: CHANGE_ME

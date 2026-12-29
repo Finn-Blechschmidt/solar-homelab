@@ -1,8 +1,0 @@
-[Unit]
-Description=Copy the backups as soon as the target is on
-
-[Timer]
-OnCalendar={{ postgres_backup_copy_schedule }}
-
-[Install]
-WantedBy=timers.target
