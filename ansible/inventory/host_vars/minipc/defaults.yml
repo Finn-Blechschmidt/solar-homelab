@@ -8,6 +8,9 @@ network_mode: dhcp
 # --- Encrypted data (docs/adr/0013), active as soon as encrypted_data_device is set in local.yml ---
 encrypted_data_active: "{{ encrypted_data_device | length > 0 }}"
 
+# The security chip opens the data after a start (docs/adr/0015). No chip: keyfile or password.
+encrypted_data_unlock: tpm
+
 docker_data_root: "{{ encrypted_data_mount ~ '/docker' if encrypted_data_active else '' }}"
 docker_containerd_root: "{{ encrypted_data_mount ~ '/containerd' if encrypted_data_active else '' }}"
 docker_start: "{{ encrypted_data_unlocked | default(not encrypted_data_active) }}"
@@ -18,12 +21,22 @@ postgres_backup_dir: "{{ encrypted_data_mount ~ '/backups' if encrypted_data_act
 postgres_backup_copy_password_file: >-
   {{ encrypted_data_mount ~ '/secrets/backup-password' if encrypted_data_active else '/etc/homelab/backup-password' }}
 
-# --- Web access for the tailnet (docs/adr/0012), must match tailscale/policy.hujson ---
+# --- Web access for the tailnet (docs/adr/0012, 0018), must match tailscale/policy.hujson ---
 encrypted_data_serve:
-  - { kind: https, port: 443, target: "http://127.0.0.1:8443" }   # own applications
+  # Server page, straight from homelab-guard. It stays while the data is locked.
+  - { kind: https, port: 443, target: "http://127.0.0.1:{{ guard_page_port }}", always: true }
   - { kind: https, port: 8444, target: "http://127.0.0.1:8444" }  # document archive
   - { kind: https, port: 8445, target: "http://127.0.0.1:8445" }  # login
+  - { kind: https, port: 8446, target: "http://127.0.0.1:8446" }  # private page of the job system
+  - { kind: https, port: 8447, target: "http://127.0.0.1:8447" }  # own application 1
+  - { kind: https, port: 8448, target: "http://127.0.0.1:8448" }  # own application 2
   - { kind: tcp, port: 8080, target: "tcp://127.0.0.1:8080" }     # job API for the GPU server
+
+# Links on the server page. Own applications: repeat the whole list in local.yml and add them.
+guard_apps:
+  - { name: Documents, port: 8444 }
+  - { name: Login, port: 8445, link: false }
+  - { name: Jobs, port: 8446 }
 
 encrypted_data_sessions:
   # Pocket ID keeps its sessions in a general store, and a copy in memory. Check after every update that
@@ -32,10 +45,13 @@ encrypted_data_sessions:
   - { database: login, sql: "DELETE FROM oauth2_sessions" }
   - { container: pocket-id, restart: true }
   - { database: documents, sql: "DELETE FROM django_session" }
+  - { database: jobs, sql: "DELETE FROM web_sessions" }
   # Paperless-ngx keeps a second copy of its sessions here. Only these keys: the rest is its work queue.
   - container: documents-broker
     command: "valkey-cli --scan --pattern '*sessions.cached_db*' | xargs -r valkey-cli del"
 
-# The proxy asks homelab-guard on the host.
+# Proxy and login ask homelab-guard on the host. Their network leads nowhere else.
 firewall_container_ports:
-  - { interface: br-web, port: "{{ guard_port }}" }
+  - { interface: br-front, port: "{{ guard_port }}" }
+firewall_isolated_bridges: [br-front]
+firewall_containers_to_tailnet: false
