@@ -955,6 +955,9 @@ class Guard:
             parts.append(f"<p class=bad>{t['failed_help']}</p>")
         if state in ("locked", "start-failed"):
             parts.append(f"<p>{t['unlock_help']}<br><code>{esc(self.config.unlock_hint)}</code></p>")
+        if self.config.encrypted and state not in ("locked", "locking", "poweroff"):
+            # At the top: in an emergency nobody should have to search for it. The next page explains it and asks.
+            parts.append(f'<p><a class=button href="/lock">{t["lock"]}</a></p>')
 
         if waiting := self.pending(person):
             rows = "".join(
@@ -1010,11 +1013,6 @@ class Guard:
         whose = t["recent_all"] if person.admin else t["recent_own"]
         parts.append(f"<h2>{t['recent']} ({whose})</h2><ul>{rows}</ul>")
 
-        if self.config.encrypted and state not in ("locked", "locking", "poweroff"):
-            parts.append(
-                f"<h2>{t['lock']}</h2><p>{t['lock_help']}</p>"
-                f'<p><a class=button href="/lock">{t["lock"]}</a></p>'
-            )
         return self.frame("".join(parts), refresh=5 if state in ("starting", "locking") else 0)
 
     def events(self, person: Person | None, count: int) -> list[sqlite3.Row]:

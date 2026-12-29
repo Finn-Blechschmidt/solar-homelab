@@ -481,6 +481,7 @@ class Page(Case):
                      "Kopie am zweiten Ort: noch nie", 'href="/lock"', "dieser Browser"):  # fmt: skip
             self.assertIn(text, page)
         self.assertNotIn(":8445", page, "link = false")
+        self.assertLess(page.index('href="/lock"'), page.index("<h2>"), "found without scrolling")
         self.assertNotIn("<script", page)
         self.assertIn("Zahl", self.page_with_waiting())
 
