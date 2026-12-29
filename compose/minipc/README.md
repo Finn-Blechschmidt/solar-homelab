@@ -13,19 +13,39 @@ Every image must run on amd64 **without AVX**; results are tracked in
 ## Set up
 
 On the mini PC the stack lives in `/srv/data/stacks/minipc`, inside the encrypted data, because `.env` contains
-all passwords. Copy this directory there and continue in it:
+all passwords. The role [`compose_stack`](../../ansible/roles/compose_stack/README.md) copies this directory there and
+starts it:
 
-```bash
-cp .env.example .env     # gitignored, fill in real values
-mkdir -p config          # gitignored: which jobs run when, which pages are watched
-cp <solar-job-runner>/config/schedules.example.toml config/schedules.toml
-cp <solar-job-runner>/config/watches.example.toml config/watches.toml
-cp <solar-job-runner>/config/briefing.toml config/
-docker compose up -d                   # database, proxy and login
-docker compose --profile apps up -d    # job system, after its client in Pocket ID exists
-```
+1. Run the playbook. It copies the files and says that `.env` is missing.
+2. On the mini PC, as root in that directory:
+
+   ```bash
+   install -m 600 .env.example .env     # gitignored, fill in real values
+   mkdir -p config                      # gitignored: which jobs run when, which pages are watched
+   ```
+
+   For the job system, copy `schedules.example.toml` as `schedules.toml`, `watches.example.toml` as `watches.toml` and
+   `briefing.toml` from its `config/` into this `config/`.
+3. Run the playbook again. It starts database, proxy and login.
+4. Applications: after their client in Pocket ID exists, add them to `compose_stack_profiles` in `local.yml`, e.g.
+   `[apps, documents]`, and run the playbook once more. The same command installs updates later.
 
 Then set up the sign-in: [runbook](../../docs/runbooks/lock-and-unlock.md).
+
+### Images of own applications
+
+They are in no registry. Build them for the processor of the mini PC on a computer with their source, and hand them over:
+
+```bash
+docker build --platform linux/amd64 --tag solar-job-runner:local <solar-job-runner>
+docker save solar-job-runner:local --output image.tar
+scp image.tar ops@minipc: && ssh -t ops@minipc 'sudo docker load --input image.tar && rm image.tar'
+```
+
+`JOB_RUNNER_IMAGE=solar-job-runner:local` in `.env` selects it. Then run the playbook with `--tags stack`.
+
+**Neither these images nor their source are part of the backup.** Without the source, a restored database is of little use.
+Keep it in a second place, for example as a bare Git repository below `/srv/data/stacks`, which is saved every day.
 
 ## Networks
 
@@ -82,6 +102,8 @@ networks:
 Only if it needs them: the network `minipc_link-documents` for the API of the archive (`http://documents:8000`) or
 `minipc_link-jobs` for the job API (`http://job-api:8080`, with an own token in `JOB_API_CLIENTS`). Each is meant for
 **one** application, because its members reach each other. A second one needs a second network in `compose.yml`.
+Docker creates them only together with their service: `link-documents` needs the profile `documents`, `link-jobs` the profile
+`apps`. Start the stack with both before such an application.
 
 ## Notes
 
@@ -90,5 +112,5 @@ Only if it needs them: the network `minipc_link-documents` for the API of the ar
 - `job-scheduler` reads `/run/homelab-status/status.json` of the role `status` for its line in the briefing.
 - PostgreSQL has no port on the host: `docker exec -it postgres psql -U postgres`.
 - After a change in `caddy/` restart the proxy: `docker compose restart caddy`.
-- The document archive stores everything below `DOCUMENTS_DIR`. Add this directory to
-  `postgres_backup_file_dirs`, otherwise only its database is backed up.
+- The document archive stores everything below `DOCUMENTS_DIR`. The default is part of the backup. Add another directory to
+  `postgres_backup_file_dirs`, otherwise only the database is saved.

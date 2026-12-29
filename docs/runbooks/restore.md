@@ -114,7 +114,8 @@ switched on. **Switch off its scheduled shutdown** until you have finished.
    done
    ```
 
-7. Run the playbook again. It starts the whole stack. Then start the stacks of own applications with
+7. Load the images of own applications ([how](../../compose/minipc/README.md#images-of-own-applications)), they are not in the
+   backup. Run the playbook again. It starts the whole stack. Then start the stacks of own applications with
    `docker compose up --detach` in their directories.
 8. Restart the host once. Every opening of the data ends old web sessions, also the restored ones, and you see that
    everything starts again.
@@ -130,8 +131,8 @@ switched on. **Switch off its scheduled shutdown** until you have finished.
 
 11. Switch the scheduled shutdown of the NAS on again.
 
-**Not in the backup:** the contents of confidential jobs (on purpose), Docker volumes other than the databases, the
-records of `homelab-guard` (which browsers are known), and the GPU server.
+**Not in the backup:** the contents of confidential jobs (on purpose), Docker volumes other than the databases, images of
+own applications, the records of `homelab-guard` (which browsers are known), and the GPU server.
 
 ## The first place is lost
 
@@ -194,7 +195,7 @@ with the NAS. Do not photograph it, do not store the filled-in page on a compute
 | Disablement secrets of Tailnet Lock | ______________________________ | yes |
 | Administrator of the NAS and its recovery code | ______________________________ | yes |
 | Main password and emergency kit of the password manager | ______________________________ | – |
-| Address of this repository | ______________________________ | – |
+| Address of this repository, place of the source of own applications | ______________________________ | – |
 | Where the NAS stands, who has a key | ______________________________ | – |
 | Filled in on, checked on | ______________________________ | – |
 
