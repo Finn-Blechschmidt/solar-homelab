@@ -24,6 +24,11 @@ base_admin_ssh_public_keys: "{{ admin_ssh_public_keys | default([]) }}"
 # The admin logs in with a key only, so sudo does not ask for a password.
 base_admin_passwordless_sudo: true
 
-# Unattended upgrades: security updates only; reboot is opt-in.
+# Unattended upgrades: security updates of Debian and everything from the origins below. Reboot is opt-in.
+# Docker restarts the containers when it is updated, for about a minute between 06:00 and 07:00.
+# Names as in the Release files of the repositories: apt-cache policy
+base_unattended_origins:
+  - "origin=Docker,label=Docker CE,suite=${distro_codename}"
+  - "origin=Tailscale,label=Tailscale,codename=${distro_codename}"
 base_unattended_automatic_reboot: false
 base_unattended_reboot_time: "04:00"
