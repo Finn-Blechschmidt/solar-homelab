@@ -15,9 +15,14 @@ docker_data_root: "{{ encrypted_data_mount ~ '/docker' if encrypted_data_active 
 docker_containerd_root: "{{ encrypted_data_mount ~ '/containerd' if encrypted_data_active else '' }}"
 docker_start: "{{ encrypted_data_unlocked | default(not encrypted_data_active) }}"
 
+compose_stack_storage_ready: "{{ encrypted_data_unlocked | default(not encrypted_data_active) }}"
+
 postgres_backup_storage_ready: "{{ encrypted_data_unlocked | default(not encrypted_data_active) }}"
 postgres_backup_mount_point: "{{ encrypted_data_mount if encrypted_data_active else '' }}"
 postgres_backup_dir: "{{ encrypted_data_mount ~ '/backups' if encrypted_data_active else '/var/backups/postgres' }}"
+# Everything that is not in the database: documents, and the stacks with their .env files
+postgres_backup_file_dirs: >-
+  {{ [encrypted_data_mount ~ '/stacks', encrypted_data_mount ~ '/documents'] if encrypted_data_active else [] }}
 postgres_backup_copy_password_file: >-
   {{ encrypted_data_mount ~ '/secrets/backup-password' if encrypted_data_active else '/etc/homelab/backup-password' }}
 

@@ -1,0 +1,18 @@
+[Unit]
+Description=Backup of databases and files, copy to the NAS, checks
+# A missed run is made up for after a start. By then the data has to be open and the containers have to run.
+After=multi-user.target docker.service network-online.target
+Wants=network-online.target
+# Stopping Docker, as the lock does, also stops the backup.
+Requires=docker.service
+{% if postgres_backup_mount_point %}
+ConditionPathIsMountPoint={{ postgres_backup_mount_point }}
+{% endif %}
+
+[Service]
+Type=oneshot
+StateDirectory=homelab-backup
+ExecStart=/usr/local/bin/homelab-backup
+TimeoutStartSec={{ postgres_backup_max_runtime }}
+TimeoutStopSec=20
+Nice=10

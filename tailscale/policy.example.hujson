@@ -14,6 +14,7 @@
   "tagOwners": {
     "tag:controller": ["group:admins"], // minipc
     "tag:worker": ["group:admins"], // gpu-server
+    "tag:backup": ["group:admins"], // nas
   },
 
   "grants": [
@@ -23,11 +24,11 @@
       "dst": ["tag:controller", "tag:worker"],
       "ip": ["tcp:22", "icmp:*"],
     },
-    // Web applications over HTTPS: own applications, document archive, login
+    // Web applications over HTTPS: server page, document archive, login, job system, own applications
     {
       "src": ["group:admins", "group:users"],
       "dst": ["tag:controller"],
-      "ip": ["tcp:443", "tcp:8444", "tcp:8445"],
+      "ip": ["tcp:443", "tcp:8444-8448"],
     },
     // The worker fetches jobs and returns results
     {
@@ -35,11 +36,18 @@
       "dst": ["tag:controller"],
       "ip": ["tcp:8080"],
     },
-    // Second copy of the backups (restic over SFTP, encrypted)
+    // Encrypted copies of the backups. This port only accepts new data (compose/nas).
     {
       "src": ["tag:controller"],
-      "dst": ["tag:worker"],
-      "ip": ["tcp:22"],
+      "dst": ["tag:backup"],
+      "ip": ["tcp:8000"],
+    },
+    // Administration of the NAS over HTTPS, restores, and the yearly tidy-up on 8001, which may delete.
+    // The NAS itself reaches nothing.
+    {
+      "src": ["group:admins"],
+      "dst": ["tag:backup"],
+      "ip": ["tcp:5001", "tcp:8000-8001", "icmp:*"],
     },
   ],
 
@@ -50,26 +58,51 @@
     {
       "src": "group:admins",
       "proto": "tcp",
-      "accept": ["tag:controller:22", "tag:worker:22", "tag:controller:443", "tag:controller:8444", "tag:controller:8445"],
-      "deny": ["tag:controller:5432", "tag:controller:8080", "tag:controller:9099", "tag:worker:11434"],
+      "accept": [
+        "tag:controller:22", "tag:worker:22", "tag:controller:443", "tag:controller:8444", "tag:controller:8445",
+        "tag:controller:8446", "tag:controller:8447", "tag:controller:8448",
+        "tag:backup:5001", "tag:backup:8000", "tag:backup:8001",
+      ],
+      "deny": ["tag:controller:5432", "tag:controller:8080", "tag:controller:9099", "tag:worker:11434", "tag:backup:445"],
     },
     {
       "src": "group:users",
       "proto": "tcp",
-      "accept": ["tag:controller:443", "tag:controller:8444", "tag:controller:8445"],
-      "deny": ["tag:controller:22", "tag:controller:5432", "tag:controller:8080", "tag:worker:22"],
+      "accept": [
+        "tag:controller:443", "tag:controller:8444", "tag:controller:8445", "tag:controller:8446",
+        "tag:controller:8447", "tag:controller:8448",
+      ],
+      "deny": [
+        "tag:controller:22", "tag:controller:5432", "tag:controller:8080", "tag:worker:22", "tag:backup:5001",
+        "tag:backup:8000", "tag:backup:8001",
+      ],
     },
     {
       "src": "tag:worker",
       "proto": "tcp",
       "accept": ["tag:controller:8080"],
-      "deny": ["tag:controller:22", "tag:controller:443", "tag:controller:8444", "tag:controller:5432", "group:admins:22"],
+      "deny": [
+        "tag:controller:22", "tag:controller:443", "tag:controller:8444", "tag:controller:8446", "tag:controller:5432",
+        "tag:backup:8000", "group:admins:22",
+      ],
     },
+    // Taking over the mini PC must not be enough to delete the copies: neither 8001 nor the administration.
     {
       "src": "tag:controller",
       "proto": "tcp",
-      "accept": ["tag:worker:22"],
-      "deny": ["tag:worker:11434", "group:admins:22", "group:users:443"],
+      "accept": ["tag:backup:8000"],
+      "deny": [
+        "tag:backup:8001", "tag:backup:5000", "tag:backup:5001", "tag:backup:22", "tag:worker:22", "tag:worker:11434",
+        "group:admins:22", "group:users:443",
+      ],
+    },
+    {
+      "src": "tag:backup",
+      "proto": "tcp",
+      "deny": [
+        "tag:controller:22", "tag:controller:443", "tag:controller:8080", "tag:worker:22", "group:admins:22",
+        "group:users:443",
+      ],
     },
   ],
 }

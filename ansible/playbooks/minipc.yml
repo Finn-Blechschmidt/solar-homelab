@@ -22,6 +22,8 @@
       tags: [wol]
     - role: guard
       tags: [guard]
+    - role: compose_stack
+      tags: [stack]
     - role: status
       tags: [status]
     - role: postgres_backup

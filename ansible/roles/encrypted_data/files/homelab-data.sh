@@ -378,7 +378,7 @@ lock_now() {
   set_state locking
   web || say "warning: tailscale serve could not be changed" >&2
 
-  bounded 10 systemctl stop 'pg-*.service' 'homelab-backup*.service' 'homelab-restore*.service'
+  bounded 10 systemctl stop 'homelab-backup*.service' 'homelab-restore*.service'
   bounded 40 systemctl stop "${SERVICES[@]}"
   kill_containers
   local deadline=$((SECONDS + 45))

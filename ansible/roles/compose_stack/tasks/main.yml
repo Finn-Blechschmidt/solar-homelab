@@ -1,0 +1,94 @@
+---
+- name: Say that the stack was skipped
+  ansible.builtin.debug:
+    msg: "The data is locked: the stack {{ compose_stack_name }} is neither updated nor started."
+  when: not compose_stack_storage_ready | bool
+
+- name: Update and start the stack
+  when: compose_stack_storage_ready | bool
+  block:
+    # Only what belongs to the repository: a .env or config/ on this computer must not replace the real one.
+    - name: List the files of the stack in the repository
+      ansible.builtin.command:
+        argv: [git, -c, core.quotePath=off, ls-files, --format=%(objectmode) %(path), --, .]
+        chdir: "{{ compose_stack_source }}"
+      delegate_to: localhost
+      become: false
+      register: compose_stack_files
+      changed_when: false
+      check_mode: false
+
+    - name: Create the directories
+      ansible.builtin.file:
+        path: "{{ (compose_stack_dir ~ '/' ~ item) | normpath }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop: >-
+        {{ ['.'] + (compose_stack_files.stdout_lines | map('split', ' ', 1) | map('last') | map('dirname')
+           | reject('equalto', '') | unique | sort) }}
+
+    - name: Copy the files
+      ansible.builtin.copy:
+        src: "{{ compose_stack_source }}/{{ item.split(' ', 1) | last }}"
+        dest: "{{ compose_stack_dir }}/{{ item.split(' ', 1) | last }}"
+        owner: root
+        group: root
+        mode: "{{ '0755' if item.startswith('100755') else '0644' }}"
+      loop: "{{ compose_stack_files.stdout_lines }}"
+      loop_control:
+        label: "{{ item.split(' ', 1) | last }}"
+      register: compose_stack_copied
+
+    - name: Look for the passwords of the stack
+      ansible.builtin.stat:
+        path: "{{ compose_stack_dir }}/.env"
+      register: compose_stack_env
+
+    - name: Look for passwords that were not filled in
+      ansible.builtin.command:
+        argv: [grep, --quiet, --extended-regexp, "^[^#]*CHANGE_ME", "{{ compose_stack_dir }}/.env"]
+      register: compose_stack_placeholders
+      changed_when: false
+      failed_when: compose_stack_placeholders.rc > 1
+      check_mode: false
+      when: compose_stack_env.stat.exists
+
+    - name: Say what is missing
+      ansible.builtin.debug:
+        msg: >-
+          The stack is not started: fill in {{ compose_stack_dir }}/.env (see .env.example or, after a loss,
+          docs/runbooks/restore.md), then run this playbook again.
+      when: compose_stack_placeholders.rc | default(0) != 1
+
+    - name: Start the stack
+      when: compose_stack_placeholders.rc | default(0) == 1
+      block:
+        - name: Protect the passwords
+          ansible.builtin.file:
+            path: "{{ compose_stack_dir }}/.env"
+            owner: root
+            group: root
+            mode: "0600"
+
+        # Downloads new images and replaces only the containers that have changed.
+        - name: Start the containers
+          ansible.builtin.command:
+            argv: >-
+              {{ ['docker', 'compose', '--progress', 'plain']
+                 + (compose_stack_profiles | map('regex_replace', '^', '--profile=') | list)
+                 + ['up', '--detach', '--remove-orphans'] }}
+            chdir: "{{ compose_stack_dir }}"
+          register: compose_stack_up
+          changed_when: compose_stack_up.stderr is search('(Created|Recreated|Started|Removed)')
+
+        - name: Restart services with a changed configuration
+          ansible.builtin.command:
+            argv: [docker, compose, restart, "{{ item }}"]
+            chdir: "{{ compose_stack_dir }}"
+          loop: "{{ compose_stack_restart }}"
+          changed_when: true
+          when: >-
+            compose_stack_copied.results | selectattr('changed') | map(attribute='item')
+            | map('split', ' ', 1) | map('last') | select('match', item ~ '/') | list | length > 0

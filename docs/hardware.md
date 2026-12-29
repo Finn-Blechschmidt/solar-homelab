@@ -10,6 +10,12 @@
 | Power | ~5–9 W idle, runs 24/7 | on demand, preferably on PV surplus |
 | Network | 1 × GbE, wired | wired, Wake-on-LAN required |
 
+| | `nas` (at a second place) |
+|---|---|
+| Device | Synology, model and DSM version pending ([open question 17](open-questions.md)) |
+| Storage | Two mirrored disks, age and health pending |
+| Power | On from 09:00 to 11:30 only |
+
 ## Container image compatibility (minipc, amd64 without AVX)
 
 Many modern images assume AVX (e.g. MongoDB ≥ 5.0, some ONNX/ML runtimes).
@@ -26,6 +32,7 @@ laptop and the test VM are arm64 and cannot show this.
 | `valkey/valkey` | 9.2.2-alpine | expected yes | No documented AVX requirement; **verify on the Futro** |
 | Pocket ID | 3.5.0 | expected yes | Starts, creates its database and reports healthy on an emulated CPU without AVX; **verify on the Futro** |
 | `caddy` | 2.11.9-alpine | expected yes | Written in Go like Pocket ID, no documented AVX requirement; **verify on the Futro** |
+| `restic/rest-server` | 0.15.0 | not needed there | Runs on the NAS. Images exist for amd64, arm64, armv7, armv6, 386 and ppc64le |
 | `timeblocking` | – | unknown | Placeholder; check once the image exists |
 
 Quick check on the Futro: `grep -c avx /proc/cpuinfo` prints `0`, and

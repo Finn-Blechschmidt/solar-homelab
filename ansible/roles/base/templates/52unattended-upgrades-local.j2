@@ -2,3 +2,9 @@
 Unattended-Upgrade::Automatic-Reboot "{{ 'true' if base_unattended_automatic_reboot else 'false' }}";
 Unattended-Upgrade::Automatic-Reboot-Time "{{ base_unattended_reboot_time }}";
 Unattended-Upgrade::Remove-Unused-Dependencies "true";
+// In addition to the origins of Debian in 50unattended-upgrades
+Unattended-Upgrade::Origins-Pattern {
+{% for origin in base_unattended_origins %}
+        "{{ origin }}";
+{% endfor %}
+};

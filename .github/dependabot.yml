@@ -10,3 +10,20 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # Images of the stacks. Merging changes nothing yet: the role compose_stack brings an update to the
+  # mini PC, the runbook nas-setup to the NAS. Read the release notes first.
+  - package-ecosystem: docker-compose
+    directories:
+      - /compose/minipc
+      - /compose/nas
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    ignore:
+      # Placeholders for images from own repositories
+      - dependency-name: "example/*"
+      # A new major version needs a dump and a restore
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]

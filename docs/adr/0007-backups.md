@@ -1,6 +1,6 @@
 # 0007: Backups
 
-- **Status:** accepted
+- **Status:** superseded by [0016](0016-backup-to-a-nas-at-a-second-place.md)
 - **Date:** 2026-11-21
 
 ## Context and problem statement

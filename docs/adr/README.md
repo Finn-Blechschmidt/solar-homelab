@@ -13,7 +13,7 @@ supersedes them instead.
 | [0004](0004-debian-and-ansible.md) | Debian stable and Ansible | accepted |
 | [0005](0005-job-processing.md) | Job processing: pull model on PostgreSQL | accepted, Telegram replaced by 0014 |
 | [0006](0006-secrets-management.md) | Secrets management | accepted |
-| [0007](0007-backups.md) | Backups | accepted |
+| [0007](0007-backups.md) | Backups | superseded by 0016 |
 | [0008](0008-monitoring-and-alerting.md) | Monitoring and alerting | superseded by 0017 |
 | [0009](0009-pv-data-access.md) | PV data access from the guest LAN | proposed |
 | [0010](0010-shared-postgresql-instance.md) | One PostgreSQL instance, separate databases | accepted |
@@ -22,5 +22,6 @@ supersedes them instead.
 | [0013](0013-encryption-at-rest.md) | Encryption of data and backups | accepted, in part replaced by 0015 and 0016 |
 | [0014](0014-telegram-only-sends.md) | Telegram only sends | accepted (to verify on the mini PC) |
 | [0015](0015-data-opens-itself.md) | The data opens itself after a start | accepted (to verify on the mini PC) |
+| [0016](0016-backup-to-a-nas-at-a-second-place.md) | Backup to a NAS at a second place | accepted (to verify with the real NAS) |
 | [0017](0017-monitoring.md) | Monitoring without an outside service | accepted (to verify on the mini PC) |
 | [0018](0018-separate-applications.md) | Separate networks, addresses and tokens for every application | accepted (to verify on the mini PC) |
