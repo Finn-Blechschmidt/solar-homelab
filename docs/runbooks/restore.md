@@ -215,5 +215,6 @@ with them, seal it again.
 | Complete restore into an empty PostgreSQL 17 from an append-only copy, with `.env`, `config/`, `caddy/sites/`, documents, old role passwords, and the next backup afterwards | Works, checked by `scripts/tests/test_backup.sh` in every pull request: all rows and files are the same |
 | Copy with damaged, missing or forged data | Noticed by the restore test |
 | Paperless-ngx 3.6.3 | Documents, accounts, tokens and permissions came back (2026-12-28, with the previous scripts) |
-| Passkeys after a complete restore | **Not tested yet.** They are part of the database `login` and belong to the address |
+| All steps of "The whole mini PC" in a new, empty VM, with the login, the job system and an own application | Works (2026-12-29), about five minutes with little data. The next backup continued the old copies |
+| Passkeys after a complete restore | Work with a passkey in software and the same address (2026-12-29). **Not tested yet** with a phone |
 | Restoring from the real NAS onto the real mini PC | **Not tested yet.** Do it once before important documents are stored |
