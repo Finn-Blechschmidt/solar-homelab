@@ -1,11 +1,11 @@
 ---
 - name: Note that the guard is not configured
   ansible.builtin.debug:
-    msg: "guard_bot_token is not set: there are no sign-in messages and no lock button."
-  when: guard_bot_token in ['', 'CHANGE_ME']
+    msg: "guard_gate_key is not set: no server page, and the proxy lets nobody through to an application."
+  when: guard_gate_key in ['', 'CHANGE_ME']
 
 - name: Install homelab-guard
-  when: guard_bot_token not in ['', 'CHANGE_ME']
+  when: guard_gate_key not in ['', 'CHANGE_ME']
   block:
     - name: Create the system user
       ansible.builtin.user:

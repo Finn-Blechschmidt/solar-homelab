@@ -1,17 +1,28 @@
 # Managed by Ansible (role: guard). Contains secrets.
-bot_token = {{ guard_bot_token | to_json }}
-key = {{ guard_key | to_json }}
+gate_key = {{ guard_gate_key | to_json }}
+events_key = {{ guard_events_key | to_json }}
+bot_token = {{ ('' if guard_bot_token == 'CHANGE_ME' else guard_bot_token) | to_json }}
 telegram_api = {{ guard_telegram_api | to_json }}
 language = {{ guard_language | to_json }}
 port = {{ guard_port }}
+page_port = {{ guard_page_port }}
+encrypted = {{ guard_encrypted | bool | to_json }}
 unlock_hint = {{ guard_unlock_hint | to_json(ensure_ascii=False) }}
 quiet_apps = {{ guard_quiet_apps | to_json(ensure_ascii=False) }}
+{% for app in guard_apps %}
+
+[[app]]
+name = {{ app.name | to_json(ensure_ascii=False) }}
+port = {{ app.port | int }}
+link = {{ app.link | default(true) | to_json }}
+long_session = {{ app.long_session | default(false) | to_json }}
+{% endfor %}
 {% for person in guard_people %}
 
 [[person]]
 name = {{ person.name | to_json(ensure_ascii=False) }}
-chat_id = {{ person.chat_id | int }}
 tailscale_login = {{ person.tailscale_login | to_json }}
 login_user_id = {{ person.login_user_id | default('') | to_json }}
+chat_id = {{ person.chat_id | default(0) | int }}
 admin = {{ person.admin | default(false) | to_json }}
 {% endfor %}

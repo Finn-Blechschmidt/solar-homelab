@@ -1,23 +1,34 @@
 ---
-# Own Telegram bot, separate from other bots: only one program can read the buttons of a bot.
-# While the token is empty or CHANGE_ME, the role is skipped.
-guard_bot_token: ""
+# Two different random values, at least 24 characters each: openssl rand -hex 24
+# While the first one is empty or CHANGE_ME, the role is skipped.
+guard_gate_key: ""    # Caddy asks whether a browser is known (GUARD_GATE_KEY in compose/minipc/.env)
+guard_events_key: ""  # Pocket ID reports sign-ins (GUARD_EVENTS_KEY)
 
-# Shared with Caddy and Pocket ID (GUARD_KEY in compose/minipc/.env), at least 24 characters.
-guard_key: ""
+# Bot that only sends messages about sign-ins. Empty or CHANGE_ME: no messages, everything else works.
+guard_bot_token: ""
+guard_telegram_api: https://api.telegram.org
 
 guard_language: en
-guard_port: 9099
-guard_telegram_api: https://api.telegram.org
+guard_port: 9099       # for the containers of the proxy network only
+guard_page_port: 9098  # server page, on 127.0.0.1 for tailscale serve
 guard_unlock_hint: "ssh -t {{ admin_user | default('ops') }}@{{ inventory_hostname }} sudo homelab-data unlock"
+
+# Is the role encrypted_data in use? Then applications are only reachable while the data is unlocked, and the
+# server page has a lock button.
+guard_encrypted: "{{ encrypted_data_device | default('') | length > 0 }}"
+
+# Applications on other ports of the same address. link: false hides one on the server page.
+# long_session: true if it keeps people signed in for longer than Pocket ID does.
+guard_apps: []
+#  - { name: Documents, port: 8444 }
 
 # Names of the applications in Pocket ID that only accept new data. All others cause a message.
 guard_quiet_apps: []
 
-# Real values only in local.yml. The name appears in messages.
+# Real values only in local.yml. The name appears in messages and on the server page.
 guard_people: []
 #  - name: alex
-#    chat_id: 1
 #    tailscale_login: alex@example.com
 #    login_user_id: ""      # ID of the account in Pocket ID
-#    admin: true            # is informed about SSH and restarts
+#    chat_id: 1             # optional: messages by Telegram. Administrators get all, others their own
+#    admin: true            # may confirm the browsers of everybody and sees all sign-ins
