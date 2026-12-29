@@ -1,0 +1,17 @@
+---
+# Directory in this repository, below compose/.
+compose_stack_name: "{{ inventory_hostname }}"
+compose_stack_source: "{{ playbook_dir }}/../../compose/{{ compose_stack_name }}"
+
+# Where the stack lives on the host.
+compose_stack_dir: "/srv/data/stacks/{{ compose_stack_name }}"
+
+# Set to false while the storage of the stack is locked (role encrypted_data). Nothing is done then.
+compose_stack_storage_ready: true
+
+# Profiles to start in addition to the services without one, e.g. [apps, documents].
+compose_stack_profiles: []
+
+# Services that read their configuration only when they start. They are restarted after a change in the
+# directory of the same name.
+compose_stack_restart: [caddy]
