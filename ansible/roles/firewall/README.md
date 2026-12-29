@@ -5,7 +5,12 @@ Default-drop inbound filter in its own nftables table (`inet homelab`).
 - Trusted: loopback and established traffic.
 - Open on `tailscale0`: only `firewall_tailscale_tcp_ports` (SSH by default).
 - Open for containers of one bridge: `firewall_container_ports`, e.g. the guard for the proxy.
-- Open on the LAN: only `firewall_lan_tcp_ports` / `firewall_lan_udp_ports` (SSH by default).
+- Open on the network card of the LAN: only `firewall_lan_tcp_ports` / `firewall_lan_udp_ports` (SSH by default).
+  Containers are not part of the LAN: they cannot reach SSH of the host.
+- `firewall_containers_to_tailnet: false`: containers cannot use the host as a way into the tailnet. The other
+  direction, `tailscale serve`, does not pass this filter.
+- `firewall_isolated_bridges`: containers on these bridges reach only the host. Docker's `internal` networks cannot be
+  used there, because they publish no ports.
 
 ## Docker interaction
 

@@ -24,13 +24,27 @@ table inet homelab {
     ip protocol icmp accept
 {% endif %}
 {% if firewall_lan_tcp_ports | length > 0 %}
-    iifname != "{{ firewall_tailscale_interface }}" tcp dport { {{ firewall_lan_tcp_ports | join(', ') }} } accept
+    iifname "{{ firewall_lan_interface }}" tcp dport { {{ firewall_lan_tcp_ports | join(', ') }} } accept
 {% endif %}
 {% if firewall_lan_udp_ports | length > 0 %}
-    iifname != "{{ firewall_tailscale_interface }}" udp dport { {{ firewall_lan_udp_ports | join(', ') }} } accept
+    iifname "{{ firewall_lan_interface }}" udp dport { {{ firewall_lan_udp_ports | join(', ') }} } accept
 {% endif %}
     # DHCP replies and the Tailscale WireGuard transport
     udp sport 67 udp dport 68 accept
     udp dport 41641 accept
   }
+{% if firewall_isolated_bridges | length > 0 or not firewall_containers_to_tailnet | bool %}
+
+  # Before Docker's own rules, which would let these containers out. An accept there does not undo a drop here.
+  chain forward {
+    type filter hook forward priority filter - 1; policy accept;
+
+{% for bridge in firewall_isolated_bridges %}
+    iifname "{{ bridge }}" oifname != "{{ bridge }}" drop
+{% endfor %}
+{% if not firewall_containers_to_tailnet | bool %}
+    oifname "{{ firewall_tailscale_interface }}" drop
+{% endif %}
+  }
+{% endif %}
 }

@@ -9,9 +9,20 @@ firewall_tailscale_tcp_ports:
 
 # Ports of the host that containers on one named bridge may use.
 firewall_container_ports: []
-#  - { interface: br-web, port: 9099 }
+#  - { interface: br-front, port: 9099 }
 
-# TCP ports reachable from the local network (guest LAN). SSH stays open there
+# Bridges whose containers only talk to the host, never to the internet or another network.
+firewall_isolated_bridges: []
+#  - br-front
+
+# May containers open connections into the tailnet? There they would have the identity and the rights of this host.
+firewall_containers_to_tailnet: true
+
+# Network card of the local network (guest LAN). Containers are not part of it.
+firewall_lan_interface: >-
+  {{ network_interface | default('', true) or ansible_facts['default_ipv4']['interface'] | default('') }}
+
+# TCP ports reachable from the local network. SSH stays open there
 # so a broken tailnet cannot lock the admin out.
 firewall_lan_tcp_ports:
   - 22

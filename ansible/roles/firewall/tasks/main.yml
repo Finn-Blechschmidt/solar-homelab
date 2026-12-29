@@ -1,4 +1,10 @@
 ---
+- name: Refuse to continue without the name of the network card
+  ansible.builtin.assert:
+    that: firewall_lan_interface | length > 0
+    fail_msg: "no network card found: set network_interface, otherwise SSH from the local network would be closed"
+    quiet: true
+
 - name: Install nftables
   ansible.builtin.apt:
     name: nftables
