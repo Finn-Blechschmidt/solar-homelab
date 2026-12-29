@@ -1,11 +1,11 @@
 # 0008: Monitoring and alerting
 
-- **Status:** proposed (maintainer to decide)
+- **Status:** superseded by [0017](0017-monitoring.md), never carried out as proposed
 - **Date:** 2026-11-21
 
 ## Context and problem statement
 
-Nobody is on site. Failures (failed wake-up, hung job, failed backup, host down, power or
+The servers run unattended. Failures (failed wake-up, hung job, failed backup, host down, power or
 internet outage) must reach the admin quickly via Telegram, at no cost, on a mini PC with
 limited RAM and no AVX. A monitor running only on the mini PC cannot report that the mini PC
 itself, or the site's internet connection, is down.

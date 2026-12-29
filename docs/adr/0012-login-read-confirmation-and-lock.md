@@ -1,6 +1,7 @@
 # 0012: Login, confirmed reading and an emergency lock
 
-- **Status:** accepted (tested on the laptop, to be verified on the mini PC)
+- **Status:** accepted; superseded in part by [0014](0014-telegram-only-sends.md) (everything that Telegram could
+  do) and [0018](0018-separate-applications.md) (networks and addresses)
 - **Date:** 2026-12-28
 
 ## Context and problem statement

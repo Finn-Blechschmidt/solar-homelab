@@ -1,13 +1,14 @@
 # 0013: Encryption of data and backups
 
-- **Status:** accepted (tested in a VM, to be verified on the mini PC)
+- **Status:** accepted; superseded in part by [0015](0015-data-opens-itself.md) (unlocking) and
+  [0016](0016-backup-to-a-nas-at-a-second-place.md) (backup copies)
 - **Date:** 2026-12-28
 
 ## Context and problem statement
 
-The mini PC runs unattended. Whoever takes it, its disk or the GPU server must not
-be able to read documents, databases or backups. The host has to start by itself after a power outage and
-nobody is on site who could type a password.
+The mini PC runs unattended. Whoever takes it, its disk or the GPU server must not be able to read documents,
+databases or backups. The host has to start by itself after a power outage, when nobody can type a password at
+the machine.
 
 ## Considered options
 

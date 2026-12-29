@@ -1,6 +1,6 @@
 # 0005: Job processing – pull model on a PostgreSQL queue
 
-- **Status:** accepted
+- **Status:** accepted; superseded in part by [0014](0014-telegram-only-sends.md) (Telegram only gets the briefing)
 - **Date:** 2026-11-21
 
 ## Context and problem statement
