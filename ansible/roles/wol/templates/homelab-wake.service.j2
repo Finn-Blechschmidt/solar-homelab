@@ -1,0 +1,11 @@
+[Unit]
+Description=Wake the GPU server because the job scheduler asked for it
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# The content of the file does not matter and is never read.
+ExecStartPre=/usr/bin/rm -rf /run/homelab-wake/request
+# At most one packet in this time, however often somebody asks
+ExecStartPre=/usr/bin/sleep 3
+ExecStart=/usr/local/bin/wake-gpu-server

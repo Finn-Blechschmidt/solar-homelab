@@ -1,0 +1,12 @@
+[Unit]
+Description=Small separate place for wake-up requests of containers
+
+[Mount]
+What=tmpfs
+Where=/run/homelab-wake
+Type=tmpfs
+# A container can write here, so it must not be able to fill /run of the host.
+Options=mode=1777,size=64k,nr_inodes=32,nosuid,nodev,noexec
+
+[Install]
+WantedBy=local-fs.target

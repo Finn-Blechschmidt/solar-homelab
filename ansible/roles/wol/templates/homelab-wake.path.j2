@@ -1,0 +1,8 @@
+[Unit]
+Description=Wait for a request to wake the GPU server
+
+[Path]
+PathExists=/run/homelab-wake/request
+
+[Install]
+WantedBy=multi-user.target

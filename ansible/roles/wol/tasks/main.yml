@@ -27,3 +27,24 @@
     owner: root
     group: root
     mode: "0755"
+
+# A container cannot send the packet itself: broadcasts do not leave its network. It creates a file instead.
+- name: Install the units for requests of containers
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "/etc/systemd/system/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { src: homelab-wake.mount.j2, dest: 'run-homelab\x2dwake.mount' }
+    - { src: homelab-wake.path.j2, dest: homelab-wake.path }
+    - { src: homelab-wake.service.j2, dest: homelab-wake.service }
+
+- name: Wait for requests of containers
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop: ['run-homelab\x2dwake.mount', homelab-wake.path]
