@@ -20,6 +20,9 @@ your SSH public key.
    | SSD | 256 GB SATA detected | Re-seat cable/drive |
 
 3. Set a BIOS administrator password and store it in the password manager.
+4. Switch on the security chip (names vary: "TPM", "Security Chip", "PTT"). It opens the encrypted data after a start
+   ([ADR 0015](../adr/0015-data-opens-itself.md)). Do this **before** the installation and do not reset the chip later,
+   otherwise its key is gone and the password is needed. No such setting: note it, there is a mode without the chip.
 
 ## 2. Power and Wake-on-LAN settings
 
@@ -110,8 +113,8 @@ Edit the three copies (all gitignored):
 - `group_vars/all/local.yml`: add your SSH public key to `admin_ssh_public_keys`. Leave
   `tailscale_authkey` empty for now if you have no key yet.
 - `host_vars/minipc/local.yml`: **delete the static-network block** for now so the host
-  stays on DHCP (`network_mode: dhcp`). Set `encrypted_data_device`. Leave the guard's token on `CHANGE_ME`
-  until you have the bot.
+  stays on DHCP (`network_mode: dhcp`). Set `encrypted_data_device`. Leave the values of the guard on `CHANGE_ME` for
+  now, its role is skipped until then.
 
 Dry run, then the real run:
 
@@ -127,6 +130,12 @@ The first run reports that the encrypted data is not set up yet and leaves Docke
 Open a **second terminal** with an SSH session before the first real run, so a mistake in
 SSH or firewall configuration cannot lock you out.
 
+Is the security chip there? If this lists nothing, set `encrypted_data_unlock: keyfile` before you set up the data:
+
+```bash
+ssh ops@minipc sudo systemd-cryptenroll --tpm2-device=list
+```
+
 ## 8. Verify
 
 ```bash
@@ -141,6 +150,8 @@ ssh root@minipc                                       # must be refused
       site's guest-network range, [open questions](../open-questions.md) 3 and 4).
 - [ ] Join Tailscale ([remote-access](remote-access.md)) and confirm you can reach the host over the tailnet.
 - [ ] Finish [lock-and-unlock](lock-and-unlock.md), including the checks at its end.
-- [ ] Unplug and plug the power: the host must boot by itself, report that the data is locked, and be
-      unlocked from another network.
-- [ ] Telegram test: `sudo notify-telegram "test"` arrives.
+- [ ] Unplug and plug the power: the host must boot by itself, and all applications must work again without anybody
+      doing anything.
+- [ ] Lock on the server page, then unlock from another network with the password.
+- [ ] `sudo homelab-status` reports no problem that you cannot explain.
+- [ ] Sign in to an application: the message of the bot arrives.

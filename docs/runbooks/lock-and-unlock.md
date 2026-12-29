@@ -102,10 +102,15 @@ Many messages arrive during the setup, because every step changes the sign-in. T
    gitignored `local.yml` of the mini PC, and `GUARD_GATE_KEY` and `GUARD_EVENTS_KEY` in the `.env` of the stack.
 2. Enter the people in `guard_people`. `tailscale_login` is the address of their account in Tailscale.
 3. Optional, for messages about sign-ins: create a **new** bot with [@BotFather](https://t.me/BotFather). It is not the bot
-   of the briefing. The server never reads what somebody writes to it, so find the chat ID yourself: write any message
-   to the bot, open `https://api.telegram.org/bot<token>/getUpdates` in a private window on your computer and take
-   the number after `"chat":{"id":`. Close the window, the address contains the token.
+   of the briefing. Everybody who wants messages writes anything to it. The server cannot read that, so ask for the
+   chat IDs on your own computer. The command asks for the token and shows one line per person:
+
+   ```bash
+   scripts/telegram_chat_id.py
+   ```
+
 4. Enter `guard_bot_token` and the `chat_id` of everybody who wants messages, and run the playbook.
+5. The bot of the briefing works the same way: `BRIEFING_BOT_TOKEN` and `BRIEFING_CHAT_ID` in the `.env` of the stack.
 
 Everybody protects the own Telegram account with a second password (*Two-Step Verification*).
 
@@ -133,7 +138,9 @@ for 90 days.
    that time.
 4. Create the accounts of the others. Each gets a one-time link from the administration, opens it on the own
    device and adds the passkeys.
-5. The ID of each account is at the end of its address in Pocket ID. Enter it as `login_user_id` in `local.yml`
+5. **Everybody signs out of Pocket ID once** after adding the passkeys, and signs in again with a passkey. Pocket ID
+   remembers that the first sign-in used a one-time code, and the page of the job system refuses such a session.
+6. The ID of each account is at the end of its address in Pocket ID. Enter it as `login_user_id` in `local.yml`
    and run the playbook. Until then the guard cannot say whose account it was and informs all administrators.
 
 ### 5. Applications
@@ -198,7 +205,7 @@ interface and can change with any version.
 |---|---|
 | Phone with the passkey | Sign in with the second passkey, delete the lost one, remove the device from the tailnet and its browser on the server page |
 | All confirmed browsers | `sudo homelab-guard approve <number>` on the host |
-| All passkeys of a person | `docker exec pocket-id /app/pocket-id one-time-access-token <user name>` prints a one-time link. Administrators get a message |
+| All passkeys of a person | `docker exec pocket-id /app/pocket-id one-time-access-token <user name>` prints a one-time link. Administrators get a message. After adding new passkeys, sign out once |
 | Telegram account | Replace `chat_id` in `local.yml`, run the playbook |
 | Bot token, or the server was stolen | Revoke the tokens of both bots with BotFather |
 | Data password | As long as the data is open: `sudo cryptsetup luksAddKey` needs an existing password, so save the data first, then new `init` and [restore](restore.md). Otherwise the sealed envelope, or [restore](restore.md) with the password of the backup copies |

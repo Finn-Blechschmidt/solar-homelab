@@ -12,7 +12,7 @@ Items that need an answer from the maintainer or a check on site. Not decided he
 | 6 | Which LLM for the morning briefing (English, about 1,300–1,500 words)? | Phase 3 | open |
 | 7 | Which router model is installed at the site, and does it have a LAN guest port? | [ADR 0003](adr/0003-network-guest-lan-and-tailscale.md) | open |
 | 8 | External backup disk: model and storage location. | [ADR 0007](adr/0007-backups.md) | open |
-| 9 | Monitoring: accept the proposal (Healthchecks.io + local alert helper)? | [ADR 0008](adr/0008-monitoring-and-alerting.md) | proposed |
+| 9 | Monitoring: accept the proposal (Healthchecks.io + local alert helper)? | [ADR 0017](adr/0017-monitoring.md) | answered: no, a status file for the server page and the briefing |
 | 10 | Debian 13 on the Futro: any hardware problems? Fall back to Debian 12 if so. | [ADR 0004](adr/0004-debian-and-ansible.md) | open, test in phase 2 |
 | 11 | LLM server backend: Ollama or llama.cpp server? (see `ansible/roles/llm_server/README.md`) | Phase 3, ADR to follow | open |
 | 12 | GPU server: Secure Boot on or off (NVIDIA DKMS modules need signing)? | `nvidia_driver` role | open |
@@ -20,3 +20,4 @@ Items that need an answer from the maintainer or a check on site. Not decided he
 | 14 | Does the intended use fit Tailscale's free plan (non-commercial use only)? | [ADR 0011](adr/0011-tailnet-access-rules.md) | open, before go-live |
 | 15 | Does an SSH key in the laptop's security chip work together with `ssh_hardening_require_verification`? | [remote-access](runbooks/remote-access.md) | open, before go-live |
 | 16 | Do passkeys on the phones of all users work with the tailnet address, also after a restore? | [ADR 0012](adr/0012-login-read-confirmation-and-lock.md) | open, during setup |
+| 21 | Does the Futro have a TPM 2.0 that `systemd-cryptenroll` can use? Without one, the key file is the alternative. | [ADR 0015](adr/0015-data-opens-itself.md) | open, before the data is set up |

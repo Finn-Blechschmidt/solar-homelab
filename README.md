@@ -31,7 +31,7 @@ flowchart LR
             apps[App containers]
             api[Job API<br/>+ scheduler]
             pg[(PostgreSQL<br/>job queue + app DBs)]
-            mon[Monitoring<br/>+ backups]
+            guard[Guard<br/>server page, status, lock]
         end
         subgraph gpu[gpu-server · on demand]
             worker[Job worker]
@@ -46,7 +46,9 @@ flowchart LR
     api -- Wake-on-LAN --> gpu
     worker -- pull jobs / push results<br/>HTTP + token --> api
     worker --> llm
-    mon -- alerts --> tg
+    api -- morning briefing --> tg
+    guard -- sign-ins --> tg
+    minipc -- encrypted backup, Tailscale --> nas[(NAS at a<br/>second place)]
     minipc -.-> ts
     gpu -.-> ts
 ```
@@ -59,8 +61,10 @@ Key ideas (details and trade-offs in [`docs/adr/`](docs/adr/)):
 | OS / config | Debian stable (minimal) + Ansible |
 | Network | Router guest LAN for isolation, remote access only via Tailscale, no port forwarding |
 | Jobs | Pull model: the GPU worker fetches jobs from a PostgreSQL queue after wake-up |
-| Access | Passkeys only, new browsers and every reading sign-in are reported by Telegram, with a lock button |
-| Data | Encrypted partition and encrypted backup copies; the password is typed after every start |
+| Access | Passkeys only, every new browser has to be confirmed once, every sign-in is reported. Telegram only receives messages and can control nothing |
+| Emergency | A lock on the server page closes the data and stays closed after a restart |
+| Separation | One network, one address and one token per application |
+| Data | Encrypted partition that opens itself after a power cut, encrypted copy on a NAS at a second place that the server cannot delete |
 | Secrets | Never in this repository – not even encrypted |
 | Apps | Built and versioned in their own repositories, deployed here as container images |
 
@@ -103,7 +107,7 @@ ansible-playbook ansible/playbooks/site.yml --check --diff
 
 This repository is public, so it contains **placeholders only**:
 
-- hosts are called `minipc` and `gpu-server`, the tailnet is `example.ts.net`
+- hosts are called `minipc`, `gpu-server` and `nas`, the tailnet is `example.ts.net`
 - IP and MAC addresses use documentation ranges (RFC 5737 / RFC 7042)
 - real values live in gitignored `local.yml`, `hosts.yml` and `.env` files,
   each with a committed `*.example` template next to it
