@@ -1,12 +1,20 @@
 ---
-# Partition for everything that must not be readable on a stolen disk. Empty: role disabled.
+# Partition for everything that must not be readable on a removed disk. Empty: role disabled.
 # Use a name that does not change, e.g. /dev/disk/by-partlabel/homelab-data.
 encrypted_data_device: ""
 encrypted_data_mount: /srv/data
 
-# Web access for the tailnet while the data is unlocked (tailscale serve).
-# kind: https (with certificate) or tcp
+# How the data is opened after a start (docs/adr/0015). The password stays valid in every mode.
+#   password  somebody types it after every start
+#   tpm       the security chip of the machine opens it. Protects a removed or discarded disk, not a stolen machine
+#   keyfile   a file on the system disk opens it, for machines without a TPM. Protects neither
+# After a change: homelab-data enroll
+encrypted_data_unlock: password
+
+# Web access for the tailnet (tailscale serve).
+# kind: https (with certificate) or tcp. always: also while the data is locked, for the server page.
 encrypted_data_serve: []
+#  - { kind: https, port: 443, target: "http://127.0.0.1:9098", always: true }
 #  - { kind: https, port: 8444, target: "http://127.0.0.1:8444" }
 
 # Where web sessions are stored. They are ended before every start of the web access.

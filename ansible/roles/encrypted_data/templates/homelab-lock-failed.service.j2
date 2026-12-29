@@ -1,0 +1,7 @@
+[Unit]
+Description=Record that the emergency lock failed
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homelab-data lock-failed

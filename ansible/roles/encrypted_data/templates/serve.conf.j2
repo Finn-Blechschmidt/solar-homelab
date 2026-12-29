@@ -1,4 +1,4 @@
-# Managed by Ansible (role: encrypted_data). kind port target
+# Managed by Ansible (role: encrypted_data). kind port when target
 {% for entry in encrypted_data_serve %}
-{{ entry.kind }} {{ entry.port }} {{ entry.target }}
+{{ entry.kind }} {{ entry.port }} {{ 'always' if entry.always | default(false) else 'unlocked' }} {{ entry.target }}
 {% endfor %}

@@ -7,9 +7,15 @@
 - name: Set up the encrypted data area
   when: encrypted_data_device | length > 0
   block:
-    - name: Install cryptsetup and fuser
+    - name: Check the settings
+      ansible.builtin.assert:
+        that: encrypted_data_unlock in ['password', 'tpm', 'keyfile']
+        fail_msg: "encrypted_data_unlock must be password, tpm or keyfile"
+        quiet: true
+
+    - name: Install cryptsetup, the TPM support and fuser
       ansible.builtin.apt:
-        name: [cryptsetup-bin, psmisc]
+        name: [cryptsetup-bin, systemd-cryptsetup, tpm2-tools, dmsetup, psmisc]
         state: present
 
     - name: Create the configuration directory
@@ -27,7 +33,16 @@
         owner: root
         group: root
         mode: "0644"
-      loop: [data.env, serve.conf, end-sessions.conf]
+      loop: [data.env, end-sessions.conf]
+
+    - name: Write the list of the web access
+      ansible.builtin.template:
+        src: serve.conf.j2
+        dest: /etc/homelab/serve.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Apply the web access
 
     - name: Install homelab-data
       ansible.builtin.copy:
@@ -37,14 +52,19 @@
         group: root
         mode: "0755"
 
-    - name: Install the units for the lock button
+    - name: Install the units for start, web access and lock
       ansible.builtin.template:
         src: "{{ item }}.j2"
         dest: "/etc/systemd/system/{{ item }}"
         owner: root
         group: root
         mode: "0644"
-      loop: [homelab-lock.service, homelab-lock.path]
+      loop:
+        - homelab-data.service
+        - homelab-web.service
+        - homelab-lock.service
+        - homelab-lock.path
+        - homelab-lock-failed.service
       notify: Reload systemd
 
     # Without this, Docker would start with an empty directory on the unencrypted disk.
@@ -70,12 +90,17 @@
     - name: Apply the changed units now
       ansible.builtin.meta: flush_handlers
 
-    - name: Watch for the lock button
+    - name: Open the data and set the web access at every start of the host
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: true
+      loop: [homelab-data.service, homelab-web.service]
+
+    - name: Watch for a lock request
       ansible.builtin.systemd_service:
         name: homelab-lock.path
         enabled: true
         state: started
-        daemon_reload: true
 
     - name: Check whether the data is unlocked
       ansible.builtin.command: mountpoint --quiet {{ encrypted_data_mount }}
@@ -93,4 +118,5 @@
         msg: >-
           The data is locked: containers and backups are not started.
           Run "sudo homelab-data unlock" on the host (the first time: "init"), then this playbook again.
+          After a change of encrypted_data_unlock run "sudo homelab-data enroll" once.
       when: not encrypted_data_unlocked

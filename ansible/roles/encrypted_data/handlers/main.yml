@@ -2,3 +2,11 @@
 - name: Reload systemd
   ansible.builtin.systemd_service:
     daemon_reload: true
+
+# In the background: without a connection to Tailscale the unit keeps trying.
+- name: Apply the web access
+  ansible.builtin.systemd_service:
+    name: homelab-web.service
+    state: restarted
+    daemon_reload: true
+    no_block: true

@@ -1,7 +1,14 @@
 [Unit]
-Description=Stop everything and close the encrypted data
+Description=Emergency lock: stop everything and close the encrypted data
+OnFailure=homelab-lock-failed.service
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/homelab-data lock
-TimeoutStartSec=180
+# Here and not in the script: if that did not run at all, the request would start it again and again until
+# systemd gives up, and the lock button would be dead from then on.
+ExecStartPre=-/usr/bin/rm -rf /run/homelab-guard/lock
+ExecStart=/usr/local/sbin/homelab-data lock-now
+# homelab-data gives up before this time and removes the key from the memory instead.
+TimeoutStartSec=175
+OOMScoreAdjust=-900

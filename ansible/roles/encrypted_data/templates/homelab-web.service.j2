@@ -1,0 +1,17 @@
+[Unit]
+Description=Web access for the tailnet (tailscale serve)
+After=tailscaled.service homelab-data.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homelab-data web
+TimeoutStartSec=5min
+# Without a connection to Tailscale nothing can be set, so it tries again.
+Restart=on-failure
+RestartSec=20
+RestartSteps=5
+RestartMaxDelaySec=10min
+
+[Install]
+WantedBy=multi-user.target
