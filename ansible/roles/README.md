@@ -16,11 +16,11 @@ Small, self-written roles, one concern each. Conventions:
 | `ssh_hardening` | minipc | Key-only login, no root, lock-out guard, optionally only keys with fingerprint or PIN |
 | `firewall` | minipc | nftables, default-drop inbound, single ports for the tailnet |
 | `tailscale` | minipc | Apt repo, install, join with auth key |
-| `encrypted_data` | minipc | Encrypted partition for Docker, documents and backups; unlock, lock, `tailscale serve` |
+| `encrypted_data` | minipc | Encrypted partition for Docker, documents and backups; opens itself, emergency lock, `tailscale serve` |
 | `docker` | minipc | Docker Engine + Compose plugin from the official repo |
-| `wol` | minipc | `wake-gpu-server` command |
-| `alerting` | minipc | Telegram helper, host heartbeat timer, failure notifier |
-| `guard` | minipc | Confirmation of new browsers, Telegram message at every reading sign-in, lock button |
+| `wol` | minipc | `wake-gpu-server` command, also on request of the job scheduler |
+| `guard` | minipc | Confirmation of new browsers, record of sign-ins, server page with lock, messages by Telegram |
+| `status` | minipc | Checks the host every five minutes, for the server page and the morning briefing |
 | `postgres_backup` | minipc | Nightly backup of databases and documents, encrypted copy to the GPU server, monthly restore test |
 | `wol_enable` | gpu-server | Persistent Wake-on-LAN on the NIC (needs the BIOS setting too) |
 | `nvidia_driver`, `nvidia_container_toolkit`, `llm_server`, `job_worker`, `auto_shutdown` | gpu-server | **Placeholders** (disabled, fail if enabled): design notes and TODOs in each README |
