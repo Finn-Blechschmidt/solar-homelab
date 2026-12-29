@@ -29,6 +29,12 @@ x-job-runner: &job-runner
     postgres:
       condition: service_healthy
 
+# When the GPU server may run. All three commands have to know the same rules.
+x-job-rules: &job-rules
+  MAX_OFFLINE_MINUTES: ${JOB_MAX_OFFLINE_MINUTES:-}
+  MAX_ON_HOURS: ${JOB_MAX_ON_HOURS:-}
+  BREAK_MINUTES: ${JOB_BREAK_MINUTES:-}
+
 # How containers reach homelab-guard on the host (role guard)
 x-guard-host: &guard-host
   extra_hosts: ["guard:host-gateway"]
@@ -144,6 +150,7 @@ services:
     <<: *job-runner
     command: [api]
     environment:
+      <<: *job-rules
       DATABASE_URL: &jobs-database postgresql://jobs:${JOBS_DB_PASSWORD:?set in .env}@postgres:5432/jobs
       API_CLIENTS: ${JOB_API_CLIENTS:-}
       API_CLIENT_RIGHTS: ${JOB_API_CLIENT_RIGHTS:-}
@@ -160,6 +167,8 @@ services:
     <<: *job-runner
     command: [scheduler]
     environment:
+      <<: *job-rules
+      SUNNY_HOURS: ${JOB_SUNNY_HOURS:-}
       DATABASE_URL: *jobs-database
       SCHEDULES_FILE: ${JOB_SCHEDULES_FILE-/etc/jobs/schedules.toml}
       WATCHES_FILE: ${JOB_WATCHES_FILE-/etc/jobs/watches.toml}
@@ -194,6 +203,7 @@ services:
     <<: *job-runner
     command: [web]
     environment:
+      <<: *job-rules
       DATABASE_URL: *jobs-database
       WEB_PUBLIC_URL: ${JOB_WEB_URL:-https://minipc.example.ts.net:8446}
       LOGIN_URL: ${LOGIN_URL:-https://minipc.example.ts.net:8445}
