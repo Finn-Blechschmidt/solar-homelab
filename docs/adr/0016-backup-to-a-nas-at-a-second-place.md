@@ -9,7 +9,7 @@
 [ADR 0007](0007-backups.md) planned a second copy on the GPU server and a third one on an external disk. Neither
 works for this site:
 
-- The GPU server stands in the same house. Fire or water takes both. The copy also never worked as documented,
+- The GPU server stands at the same place. Fire or water takes both. The copy also never worked as documented,
   because no role created the account on the other side.
 - Nobody is on site who could attach a disk.
 - The mini PC deleted old copies itself. Whoever takes it over could have deleted all of them.
@@ -19,7 +19,7 @@ A Synology NAS with two mirrored disks is available. Its model is not known yet.
 
 ## Decision drivers
 
-- Works without anybody on site, and survives the loss of the house
+- Works without anybody on site, and survives the loss of the first place
 - A hacked server must not be able to delete or change old copies
 - Whoever takes the NAS must not be able to read anything
 - The NAS runs only as long as necessary; no cost, no cloud
@@ -52,7 +52,7 @@ Chosen option: **1**. The NAS stands at a second place, is part of the tailnet a
 
 - Good: the data exists at two places, and nobody has to do anything in everyday life.
 - Good: ransomware or a hacker on the mini PC cannot touch what is already on the NAS.
-- Bad: up to a day of data is lost if the house is lost.
+- Bad: up to a day of data is lost if the first place is lost.
 - Bad: whoever controls the mini PC can still **read** all old copies, because it knows their password, and can
   add worthless ones or fill the NAS up to its limit. Copies with wrong contents are noticed by the restore test
   only if the attacker does not control that as well.

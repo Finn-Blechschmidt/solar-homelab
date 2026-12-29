@@ -22,5 +22,5 @@ Items that need an answer from the maintainer or a check on site. Not decided he
 | 16 | Do passkeys on the phones of all users work with the tailnet address, also after a restore? | [ADR 0012](adr/0012-login-read-confirmation-and-lock.md) | open, during setup |
 | 17 | Which model is the NAS, and which DSM version runs on it? This decides about security updates, Container Manager and snapshots. | [nas-setup](runbooks/nas-setup.md) | open |
 | 18 | The NAS was used before: is anything on it that somebody still needs, and are the disks healthy? | [nas-setup](runbooks/nas-setup.md#1-a-nas-that-was-used-before) | open, before anything is changed on it |
-| 19 | Does the NAS switch itself on after a power cut that happens while it is off? Do the rights of the folder work with the store? How fast is the upload of the house? | [nas-setup](runbooks/nas-setup.md) | open, during setup |
+| 19 | Does the NAS switch itself on after a power cut that happens while it is off? Do the rights of the folder work with the store? How fast is the upload at the first place? | [nas-setup](runbooks/nas-setup.md) | open, during setup |
 | 20 | Complete restore from the NAS onto the real mini PC, including passkeys. | [restore](runbooks/restore.md) | open, before important documents are stored |

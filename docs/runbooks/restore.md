@@ -4,8 +4,8 @@
 |---|---|---|
 | A mistake in one application, a deleted document | Local backup on `minipc`, up to 14 days old | [One database or file](#one-database-or-file-after-a-mistake) |
 | The disk of `minipc` is broken | NAS | [The whole mini PC](#the-whole-mini-pc) |
-| The house with `minipc` is lost | NAS, on new hardware | [The whole mini PC](#the-whole-mini-pc), read [The house is lost](#the-house-is-lost) first |
-| The flat with the NAS is lost, or the NAS was stolen | Nothing to restore, `minipc` still runs | [The NAS is lost](#the-nas-is-lost) |
+| The place with `minipc` is lost | NAS, on new hardware | [The whole mini PC](#the-whole-mini-pc), read [The first place is lost](#the-first-place-is-lost) first |
+| The place with the NAS is lost, or the NAS was stolen | Nothing to restore, `minipc` still runs | [The NAS is lost](#the-nas-is-lost) |
 | Somebody had control over `minipc` | NAS, a copy from **before** the attack | [After an attack](#after-an-attack) |
 
 A backup is one directory per day, `/srv/data/backups/<date>`. The copy on the NAS has the same contents, encrypted.
@@ -133,14 +133,14 @@ switched on. **Switch off its scheduled shutdown** until you have finished.
 **Not in the backup:** the contents of confidential jobs (on purpose), Docker volumes other than the databases, the
 records of `homelab-guard` (which browsers are known), and the GPU server.
 
-## The house is lost
+## The first place is lost
 
 - **Protect the NAS first.** It now holds the only copy. Switch the scheduled shutdown off, and copy the folder `copies` to
   another disk before you do anything else. The copy stays encrypted.
-- Remove `minipc` and all devices from the lost house in the Tailscale console.
+- Remove `minipc` and all devices that were lost with it in the Tailscale console.
 - You do not need the same hardware. Any amd64 computer with Debian 13 and enough memory will do; without a TPM see
   `encrypted_data_unlock` in the role [`encrypted_data`](../../ansible/roles/encrypted_data/README.md).
-- The access data in the password manager and on paper must be somewhere else than the house. That is what the recovery
+- The access data in the password manager and on paper must be somewhere else than `minipc`. That is what the recovery
   sheet is for.
 - To get at documents quickly, no server is necessary. On any computer with [restic](https://restic.net) and access to the
   tailnet as an administrator, set the variables from step 3 (with the passwords from the recovery sheet:
@@ -182,8 +182,8 @@ sudo cryptsetup luksHeaderRestore /dev/disk/by-partlabel/homelab-data --header-b
 
 ## Recovery sheet
 
-Print this page, fill it in **by hand** and put one copy into a sealed envelope at a third place, neither the house nor the
-flat with the NAS. Do not photograph it, do not store the filled-in page on a computer.
+Print this page, fill it in **by hand** and put one copy into a sealed envelope at a third place, neither with `minipc` nor
+with the NAS. Do not photograph it, do not store the filled-in page on a computer.
 
 | | Value | Also in the password manager |
 |---|---|---|
