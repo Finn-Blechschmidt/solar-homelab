@@ -42,7 +42,7 @@ repos:
         entry: python3 -m unittest discover -s scripts/tests -t scripts
         language: system
         pass_filenames: false
-        files: ^(scripts/(check_private_data\.py|tests/)|ansible/inventory/)
+        files: ^(scripts/(check_private_data\.py|telegram_chat_id\.py|tests/)|ansible/inventory/)
 
       - id: guard-tests
         name: unit tests for homelab-guard
