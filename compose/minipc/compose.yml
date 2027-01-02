@@ -68,7 +68,7 @@ services:
 
   pocket-id:
     <<: *guard-host
-    image: ghcr.io/pocket-id/pocket-id:v3.5.0
+    image: ghcr.io/pocket-id/pocket-id:v3.6.0
     container_name: pocket-id
     restart: unless-stopped
     read_only: true
